@@ -4,7 +4,7 @@
 
 - [Docker](https://www.docker.com/) (for PostgreSQL and Mailpit)
 - [uv](https://docs.astral.sh/uv/) (Python 3.14 toolchain and backend workspace)
-- [Bun](https://bun.sh/) (frontend workspace and Playwright)
+- [Bun](https://bun.sh/) (web workspace and Playwright)
 
 ## 1. Environment file
 
@@ -16,7 +16,7 @@ cp .env.example .env
 
 `.env` is gitignored so local overrides and future credentials (such as DIATEAM/HAPI tokens) are never committed. Docker Compose overrides `localhost` hostnames inside containers automatically.
 
-## 2. Run backend and frontend locally (recommended loop)
+## 2. Run backend and web console locally (recommended loop)
 
 Start PostgreSQL and Mailpit in Docker Compose from the project root:
 
@@ -33,7 +33,7 @@ uv run bash scripts/prestart.sh
 uv run fastapi dev
 ```
 
-In a second terminal from the project root, install frontend dependencies and start Vite:
+In a second terminal from the project root, install web dependencies and start Vite:
 
 ```bash
 bun install
@@ -42,17 +42,17 @@ bun run dev
 
 Local URLs:
 
-- Frontend dev server: <http://localhost:5173>
+- Web dev server: <http://localhost:5173>
 - Backend API: <http://localhost:8000>
 - Interactive OpenAPI docs (Swagger UI): <http://localhost:8000/docs>
 - Mailpit (local email inbox): <http://localhost:8025>
 
-### Serving the built frontend from FastAPI
+### Serving the built web bundle from FastAPI
 
 To test the production bundle served directly by FastAPI:
 
 ```bash
-cd frontend
+cd web
 bun run build
 ```
 
@@ -76,7 +76,7 @@ Additional services in Compose mode:
 
 ## 4. Regenerating the TypeScript API client
 
-Whenever backend routes or schemas change, regenerate `frontend/src/client/` from the project root:
+Whenever backend routes or schemas change, regenerate `web/src/client/` from the project root:
 
 ```bash
 bash ./scripts/generate-client.sh

@@ -1,4 +1,4 @@
-# PORT-FL - Frontend
+# PORT-FL - Web Console
 
 The web console is built with [Vite](https://vitejs.dev/), [React](https://react.dev/), [TypeScript](https://www.typescriptlang.org/), [TanStack Query](https://tanstack.com/query), [TanStack Router](https://tanstack.com/router), [Tailwind CSS](https://tailwindcss.com/), and [shadcn/ui](https://ui.shadcn.com/).
 
@@ -20,13 +20,13 @@ Then open <http://localhost:5173/> in your browser. See [../docs/development/loc
 To build the static bundle served by FastAPI at `http://localhost:8000`:
 
 ```bash
-cd frontend
+cd web
 bun run build
 ```
 
 ## Regenerating the API Client
 
-Whenever backend routes or OpenAPI schemas change, regenerate `frontend/src/client/` from the project root:
+Whenever backend routes or OpenAPI schemas change, regenerate `web/src/client/` from the project root:
 
 ```bash
 bash ./scripts/generate-client.sh
@@ -36,7 +36,7 @@ Commit the updated client files alongside the backend change.
 
 ## Using a Remote API
 
-By default, the built frontend uses the same origin as the FastAPI app. During local Vite development, point `frontend/.env` to another backend with:
+By default, the built web bundle uses the same origin as the FastAPI app. During local Vite development, point `web/.env` to another backend with:
 
 ```env
 VITE_API_URL=https://my-domain.example.com
@@ -44,12 +44,12 @@ VITE_API_URL=https://my-domain.example.com
 
 ## Code Structure
 
-- `frontend/src/routes` — File-based TanStack Router pages
-- `frontend/src/client` — Generated OpenAPI TypeScript SDK
-- `frontend/src/components` — Feature components and shadcn/ui primitives (`ui/`)
-- `frontend/src/hooks` — Custom React hooks
-- `frontend/src/lib` — Shared frontend utilities
-- `frontend/public` — Static assets
+- `web/src/routes` — File-based TanStack Router pages
+- `web/src/client` — Generated OpenAPI TypeScript SDK
+- `web/src/components` — Feature components and shadcn/ui primitives (`ui/`)
+- `web/src/hooks` — Custom React hooks
+- `web/src/lib` — Shared web utilities
+- `web/public` — Static assets
 
 ## Linting & End-to-End Tests (Playwright)
 

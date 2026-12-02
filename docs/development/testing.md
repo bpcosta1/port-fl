@@ -19,16 +19,16 @@ uv run bash scripts/test.sh
 
 Coverage reports are written to `backend/htmlcov/index.html`. CI enforces at least 90% coverage on `backend/app`.
 
-## Frontend (`frontend/`)
+## Web console (`web/`)
 
-From the project root or `frontend/`:
+From the project root or `web/`:
 
 ```bash
 # Lint and formatting (Biome)
 bun run lint
 
 # Type check and production build
-cd frontend && bun run build
+cd web && bun run build
 ```
 
 ### End-to-end tests (Playwright)

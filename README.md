@@ -26,7 +26,7 @@ uv run bash scripts/prestart.sh
 uv run fastapi dev
 ```
 
-Frontend (project root):
+Web console (project root):
 
 ```bash
 bun install
@@ -49,7 +49,7 @@ uv run --group docs mkdocs serve -a 127.0.0.1:8001
 - **For developers**
   - [Local setup](docs/development/local-setup.md)
   - [Testing and quality checks](docs/development/testing.md)
-  - [Backend guide](backend/README.md) · [Frontend guide](frontend/README.md)
+  - [Backend guide](backend/README.md) · [Web guide](web/README.md)
   - [Contributing guide](CONTRIBUTING.md)
 - **Architecture & design**
   - [Requirements](docs/architecture/requirements.md)

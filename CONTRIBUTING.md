@@ -10,12 +10,12 @@ See [Local setup](docs/development/local-setup.md) for running the stack locally
 | A capability the platform should provide | [Requirements](docs/architecture/requirements.md) — describe an outcome someone can verify. |
 | The meaning or lifetime of an Experiment, Variant, Testbed Definition, Deployment or Run | [Domain model](docs/architecture/domain-model.md) — follow one concrete example through the change. |
 | A technical choice | [Architecture overview](docs/architecture/overview.md). For a lasting decision with meaningful alternatives, use the [ADR template](docs/architecture/decisions/000-template.md). |
-| Backend or frontend code boundaries | [Code organization](docs/architecture/code-organization.md). |
+| Backend or web console code boundaries | [Code organization](docs/architecture/code-organization.md). |
 
 ## Development loop
 
 - **Backend (`backend/`):** run `uv run ruff check .`, `uv run ruff format --check .`, `uv run mypy app`, `uv run ty check app`, and `uv run bash scripts/test.sh`.
-- **Frontend (`frontend/`):** run `bun run lint` and `cd frontend && bun run build` (and `bun run test` for Playwright E2E when UI flows change). Whenever backend OpenAPI schemas change, run `bash ./scripts/generate-client.sh`.
+- **Web console (`web/`):** run `bun run lint` and `cd web && bun run build` (and `bun run test` for Playwright E2E when UI flows change). Whenever backend OpenAPI schemas change, run `bash ./scripts/generate-client.sh`.
 - **Documentation (`docs/`):** run `uv run --group docs mkdocs build --strict`. If you edit a PlantUML diagram in `docs/architecture/diagrams/`, regenerate its companion SVG under `docs/architecture/diagrams/generated/`.
 - **Pre-commit (`prek`):** install hooks once with `uv run prek install -f`.
 

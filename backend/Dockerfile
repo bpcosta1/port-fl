@@ -1,15 +1,15 @@
-FROM oven/bun:1 AS frontend-build
+FROM oven/bun:1 AS web-build
 
 WORKDIR /app
 
 COPY package.json bun.lock /app/
-COPY frontend/package.json /app/frontend/
+COPY web/package.json /app/web/
 
-WORKDIR /app/frontend
+WORKDIR /app/web
 
 RUN bun install
 
-COPY ./frontend /app/frontend
+COPY ./web /app/web
 
 ARG VITE_API_URL=
 
@@ -51,7 +51,7 @@ COPY ./backend/pyproject.toml ./backend/alembic.ini /app/backend/
 
 COPY ./backend/app /app/backend/app
 
-COPY --from=frontend-build /app/backend/app/frontend /app/backend/app/frontend
+COPY --from=web-build /app/backend/app/frontend /app/backend/app/frontend
 
 # Sync the project
 # Ref: https://docs.astral.sh/uv/guides/integration/docker/#intermediate-layers

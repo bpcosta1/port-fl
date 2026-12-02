@@ -34,9 +34,9 @@ Each capability package starts with four focused files (splitting a file into a 
 - **Register table models for Alembic.** Import every module's ORM table classes in `backend/app/alembic/env.py` so `alembic revision --autogenerate` detects schema changes.
 - **Use public operations across modules.** Keep new features inside their owning capability and call another module's service interface instead of querying its tables directly.
 
-## Frontend layout
+## Web console layout
 
-The React + TypeScript web console lives in `frontend/src/`:
+The React + TypeScript web console lives in `web/src/`:
 
 - `routes/` — File-based TanStack Router routes.
 - `client/` — Auto-generated OpenAPI TypeScript SDK (`bash scripts/generate-client.sh`); never edit by hand.

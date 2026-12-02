@@ -51,7 +51,7 @@ updates:
   - package-ecosystem: docker
     directories:
       - /backend
-      - /frontend
+      - /web
     schedule:
       interval: "monthly"
     cooldown:
