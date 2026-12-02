@@ -18,6 +18,7 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: read
+      pull-requests: read
     outputs:
       changed: ${{ steps.filter.outputs.changed }}
     steps:
@@ -83,6 +84,7 @@ jobs:
   test-backend-alls-green:
     if: always()
     needs:
+      - changes
       - test-backend
     runs-on: ubuntu-latest
     timeout-minutes: 5

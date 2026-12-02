@@ -52,3 +52,16 @@ uv run --group docs mkdocs build --strict
 ```
 
 If you edit a PlantUML source under `docs/architecture/diagrams/`, regenerate its companion SVG under `docs/architecture/diagrams/generated/`.
+
+## Continuous integration (GitHub Actions)
+
+All CI checks run on pull requests targeting `main`, with `concurrency` cancellation so pushing a new commit cancels stale runs:
+
+| Workflow | Trigger | Notes |
+| --- | --- | --- |
+| `pre-commit` | Every PR to `main` | Runs `prek` on changed files (**required** by `main` ruleset). |
+| `test-backend` | Every PR to `main` | Path-filtered to backend/Compose/lockfiles; reports `test-backend-alls-green` (**required** by `main` ruleset, skipped cleanly on docs-only PRs). |
+| `playwright` | Every PR to `main` | Path-filtered to `backend/` and `web/`; runs single-shard E2E suite. |
+| `test-docker-compose` | PRs touching stack files | Builds and smoke-tests the full Docker Compose stack. |
+| `docs` | PRs & pushes to `main` touching docs | Runs `mkdocs build --strict` on PRs and deploys GitHub Pages on pushes to `main`. |
+| `zizmor` | PRs touching `.github/**` | Audits GitHub Actions workflow security (run locally with `uv run zizmor .`). |

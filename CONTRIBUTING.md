@@ -21,6 +21,8 @@ See [Local setup](docs/development/local-setup.md) for running the stack locally
 
 ## Submitting a change
 
-1. Create a short feature branch from `main` (or `dev`, if integrating through `dev`).
+1. Create a short feature branch from `main` (for example, `feat/experiments-domain` or `docs/update-setup`). Direct pushes to `main` are blocked by the repository ruleset.
 2. Keep each PR focused on one observable outcome and explain both the problem and how the change addresses it.
 3. Keep domain terms consistent with [docs/architecture/domain-model.md](docs/architecture/domain-model.md), use relative links between Markdown pages, and check `git diff --check` before submitting.
+4. Open a pull request targeting `main`. The `pre-commit` and `test-backend-alls-green` checks must pass before merging (docs-only PRs skip the heavy backend test run automatically). Squash-merge to keep `main` history clean; merged feature branches are deleted automatically.
+5. Tag releases directly on `main` (for example, `v0.1.0`) when cutting a milestone.
