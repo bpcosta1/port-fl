@@ -1,0 +1,74 @@
+site_name: PORT-FL
+site_description: Provisioning and Orchestration of Reproducible Testbeds for Federated Learning
+site_url: https://bpcosta1.github.io/port-fl/
+repo_url: https://github.com/bpcosta1/port-fl
+repo_name: bpcosta1/port-fl
+
+theme:
+  name: material
+  logo: assets/portfl-icon.svg
+  favicon: assets/portfl-icon.svg
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: slate
+      accent: light blue
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: slate
+      accent: light blue
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  features:
+    - navigation.tabs
+    - navigation.tabs.sticky
+    - navigation.sections
+    - navigation.indexes
+    - navigation.top
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+
+markdown_extensions:
+  - admonition
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.superfences
+
+exclude_docs: |
+  architecture/diagrams/*.puml
+  architecture/diagrams/*.iuml
+
+nav:
+  - Home: index.md
+  - Researcher Guide:
+      - Core concepts: guide/concepts.md
+      - Designing an experiment: guide/designing-an-experiment.md
+      - Example research studies: guide/example-studies.md
+      - Interpreting results: guide/interpreting-results.md
+  - Architecture:
+      - Overview: architecture/overview.md
+      - Requirements: architecture/requirements.md
+      - Domain model: architecture/domain-model.md
+      - Experimental networking: architecture/experimental-network.md
+      - Provisioning: architecture/provisioning.md
+      - Code organization: architecture/code-organization.md
+      - Decisions:
+          - architecture/decisions/README.md
+          - "001 - Platform technology baseline": architecture/decisions/001-platform-technology-baseline.md
+          - "002 - Versioned desired state": architecture/decisions/002-versioned-desired-state.md
+          - "003 - K3s host provisioning": architecture/decisions/003-infrastructure-provider-boundary.md
+          - "004 - Framework-independent FL": architecture/decisions/004-framework-independent-execution.md
+          - ADR template: architecture/decisions/000-template.md
+  - Development:
+      - Local setup: development/local-setup.md
+      - Testing and quality: development/testing.md

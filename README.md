@@ -1,88 +1,59 @@
-# Full Stack FastAPI Template
+# PORT-FL
 
-[![Test Docker Compose](../../actions/workflows/test-docker-compose.yml/badge.svg)](../../actions/workflows/test-docker-compose.yml)
-[![Test Backend](../../actions/workflows/test-backend.yml/badge.svg)](../../actions/workflows/test-backend.yml)
+**Provisioning and Orchestration of Reproducible Testbeds for Federated Learning** is a PESTI project at GECAD.
 
-## Technology Stack and Features
+Does hierarchical aggregation help when a site uplink is slow? PORT-FL is designed to let researchers compare two ways of exchanging model updates on the same emulated devices, repeat the comparison under a constrained uplink, and inspect both observed network conditions and learning outcomes.
 
-- ⚡ [**FastAPI**](https://fastapi.tiangolo.com) for the Python backend API.
-  - 🧰 [SQLModel](https://sqlmodel.tiangolo.com) for the Python SQL database interactions (ORM).
-  - 🔍 [Pydantic](https://docs.pydantic.dev), used by FastAPI, for the data validation and settings management.
-  - 💾 [PostgreSQL](https://www.postgresql.org) as the SQL database.
-- 🚀 [React](https://react.dev) for the frontend.
-  - 🧩 Built into the backend application and served by FastAPI on the same domain as the API.
-  - 💃 Using TypeScript, hooks, [Vite](https://vitejs.dev), and other parts of a modern frontend stack.
-  - 🎨 [Tailwind CSS](https://tailwindcss.com) and [shadcn/ui](https://ui.shadcn.com) for the frontend components.
-  - 🤖 An automatically generated frontend client.
-  - 🧪 [Playwright](https://playwright.dev) for end-to-end testing.
-  - 🦇 Dark mode support.
-- ☁️ [FastAPI Cloud](https://fastapicloud.com) for deployment.
-- 🐋 [Docker Compose](https://www.docker.com) for local services and self-hosted deployment.
-  - 📞 [Traefik](https://traefik.io) as a reverse proxy with automatic HTTPS.
-- 🔒 Secure password hashing by default.
-- 🔑 JWT (JSON Web Token) authentication.
-- 📫 Email-based password recovery.
-- ✉️ [React Email](https://react.email) for email templates.
-- 📬 [Mailpit](https://mailpit.axllent.org) for local email testing during development.
-- ✅ Tests with [Pytest](https://pytest.org).
-- 🏭 CI (continuous integration) and CD (continuous deployment) based on GitHub Actions.
+**Documentation site:** <https://bpcosta1.github.io/port-fl/>
 
-### Dashboard Login
+## Current repository status
 
-![Dashboard login screenshot](img/login.png)
+This repository is built on a FastAPI + PostgreSQL + React/TypeScript stack with modular capability packages scaffolded under `backend/app/` (`users`, `experiments`, `testbeds`, `deployments`, `runs`). The baseline authentication, database migration, OpenAPI TypeScript SDK generation, and test pipelines are in place; PORT-FL domain features are under active development.
 
-### Dashboard - Admin
+## Quick start
 
-![Admin dashboard screenshot](img/dashboard.png)
+```bash
+cp .env.example .env
+docker compose up -d db mailpit
+```
 
-### Dashboard - Items
+Backend (`backend/`):
 
-![Items dashboard screenshot](img/dashboard-items.png)
+```bash
+cd backend
+uv sync
+uv run bash scripts/prestart.sh
+uv run fastapi dev
+```
 
-### Dashboard - Dark Mode
+Frontend (project root):
 
-![Dark mode dashboard screenshot](img/dashboard-dark.png)
+```bash
+bun install
+bun run dev
+```
 
-### React Email Templates
+Documentation site (project root):
 
-![Email templates screenshot](img/react-email.png)
+```bash
+uv run --group docs mkdocs serve -a 127.0.0.1:8001
+```
 
-### Mailpit - Local Email Testing
+## Documentation
 
-![Mailpit screenshot](img/mailpit.png)
-
-### Interactive API Documentation
-
-![API docs](img/docs.png)
-
-## How to Use It
-
-Click the **Use this template** button at the top of this page to create a new repository.
-
-## Backend Development
-
-Backend docs: [backend/README.md](./backend/README.md).
-
-## Frontend Development
-
-Frontend docs: [frontend/README.md](./frontend/README.md).
-
-## Deployment
-
-FastAPI Cloud deployment: [deployment.md](./deployment.md).
-
-Self-hosted deployment with Docker Compose: [deployment-docker-compose.md](./deployment-docker-compose.md).
-
-## Development
-
-General development docs: [development.md](./development.md).
-
-This includes the local FastAPI and Vite workflow, Docker Compose services, `.env` configuration, and more.
-
-## Release Notes
-
-Check the file [release-notes.md](./release-notes.md).
-
-## License
-
-The Full Stack FastAPI Template is licensed under the terms of the MIT license.
+- **For FL researchers**
+  - [Core concepts](docs/guide/concepts.md)
+  - [Designing an experiment](docs/guide/designing-an-experiment.md)
+  - [Example research studies](docs/guide/example-studies.md)
+  - [Interpreting results](docs/guide/interpreting-results.md)
+- **For developers**
+  - [Local setup](docs/development/local-setup.md)
+  - [Testing and quality checks](docs/development/testing.md)
+  - [Backend guide](backend/README.md) · [Frontend guide](frontend/README.md)
+  - [Contributing guide](CONTRIBUTING.md)
+- **Architecture & design**
+  - [Requirements](docs/architecture/requirements.md)
+  - [Domain model](docs/architecture/domain-model.md)
+  - [Architecture overview](docs/architecture/overview.md)
+  - [Code organization](docs/architecture/code-organization.md)
+  - [Architecture decision records](docs/architecture/decisions/README.md)

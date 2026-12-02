@@ -1,0 +1,40 @@
+@startuml
+!include diagram-style.iuml
+!include <logos/react>
+!include <logos/postgresql>
+!include <logos/kubernetes>
+
+title PORT-FL system context
+top to bottom direction
+
+actor "Researcher" as Researcher
+
+package "PORT-FL management plane" {
+  rectangle "<$react{scale=0.35}>  <b>Web console</b>\nReact Flow topology editor" as UI CONTROL_CARD
+  rectangle "<b>FastAPI application</b>" as API CONTROL_CARD
+  database "<$postgresql{scale=0.28}>  <b>PostgreSQL</b>\nConfiguration, state and results" as DB
+  rectangle "<b>Infrastructure controller</b>\nValidates and reconciles deployments" as IC CONTROL_CARD
+  rectangle "<b>FL execution orchestration</b>\nStarts and monitors runs" as EX CONTROL_CARD
+}
+
+package "Infrastructure management interfaces" {
+  rectangle "<$kubernetes{scale=0.28}>  <b>Kubernetes API</b>" as KAPI CONTROL_CARD
+  rectangle "<b>Network Agent</b>" as NA CONTROL_CARD
+  rectangle "<b>Infrastructure provider</b>" as PROVIDER EXTERNAL_CARD
+}
+
+rectangle "<b>Distributed FL workloads</b>" as APP EXPERIMENT_CARD
+
+Researcher -[CONTROL_LINE]-> UI
+UI -[CONTROL_LINE]-> API
+API -right-> DB
+API -[CONTROL_LINE]-> IC
+API -[CONTROL_LINE]-> EX
+IC -[norank]-> DB
+IC -[CONTROL_LINE]-> KAPI
+IC -[CONTROL_LINE]-> NA
+IC -[CONTROL_LINE]-> PROVIDER
+EX -[CONTROL_LINE]left-> IC : Uses deployment readiness\nand node bindings
+EX -[norank]-> DB
+EX -[CONTROL_LINE]-> APP : Application integration
+@enduml

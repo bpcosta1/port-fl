@@ -1,0 +1,20 @@
+@startuml
+!include diagram-style.iuml
+
+title Conceptual domain model
+left to right direction
+hide circle
+hide empty members
+
+entity "<b>Experiment</b>" as Experiment EXPERIMENT_CARD
+entity "<b>Variant</b>" as Variant EXPERIMENT_CARD
+entity "<b>Testbed Definition</b>" as Testbed CONTROL_CARD
+entity "<b>Deployment</b>" as Deployment CONTROL_CARD
+entity "<b>Run</b>" as Run EXPERIMENT_CARD
+
+Experiment ||--|{ Variant : compares
+Testbed ||--o{ Variant : selected by
+Testbed ||--o{ Deployment : pinned at provisioning
+Variant ||--o{ Run : repeated in
+Deployment ||--o{ Run : hosts
+@enduml

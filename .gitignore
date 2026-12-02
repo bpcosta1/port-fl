@@ -1,6 +1,8 @@
+.env
 .vscode/*
 !.vscode/extensions.json
 node_modules/
+site/
 backend/app/frontend/
 /test-results/
 /playwright-report/

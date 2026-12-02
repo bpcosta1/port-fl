@@ -1,0 +1,22 @@
+@startuml
+!include diagram-style.iuml
+title Management and execution placement
+package "Standalone reference host" {
+ rectangle "PORT-FL management services" as Local CONTROL_CARD
+ rectangle "K3s server + experimental Pods" as Single EXPERIMENT_CARD
+ Local --> Single : Kubernetes API
+}
+package "DIATEAM installation" {
+ rectangle "Management host (placement open)\nPORT-FL controller + provider" as Manager CONTROL_CARD
+ rectangle "HAPI" as H EXTERNAL_CARD
+ rectangle "Execution VM\nK3s server" as Server EXPERIMENT_CARD
+ rectangle "Additional execution VMs\nK3s workers" as Workers EXPERIMENT_CARD
+ actor "Researcher" as Researcher
+ Researcher --> Manager : dashboard / PORT-FL API
+ Manager --> H : authorized VM requests
+ H --> Server : provision
+ H --> Workers : provision before Run
+ Manager --> Server : Kubernetes API
+ Workers --> Server : join cluster
+}
+@enduml
