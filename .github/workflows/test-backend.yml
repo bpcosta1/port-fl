@@ -1,17 +1,51 @@
 name: Test Backend
 
 on:
-  push:
+  pull_request:
     branches:
       - main
-  pull_request:
-permissions:
-  contents: read
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  test-backend:
+  changes:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      changed: ${{ steps.filter.outputs.changed }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: dorny/paths-filter@v4.0.3
+        id: filter
+        with:
+          filters: |
+            changed:
+              - backend/**
+              - compose*.yml
+              - .env.example
+              - pyproject.toml
+              - uv.lock
+              - .github/workflows/test-backend.yml
+
+  test-backend:
+    needs:
+      - changes
+    if: ${{ github.event_name == 'workflow_dispatch' || needs.changes.outputs.changed == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
@@ -45,3 +79,16 @@ jobs:
       - name: Coverage report
         run: uv run coverage report --fail-under=90
         working-directory: backend
+
+  test-backend-alls-green:
+    if: always()
+    needs:
+      - test-backend
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Decide whether the needed jobs succeeded or failed
+        uses: re-actors/alls-green@v1.3.0
+        with:
+          jobs: ${{ toJSON(needs) }}
+          allowed-skips: test-backend

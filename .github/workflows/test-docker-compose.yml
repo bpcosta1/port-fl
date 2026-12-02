@@ -1,18 +1,29 @@
 name: Test Docker Compose
 
 on:
-  push:
+  pull_request:
     branches:
       - main
-  pull_request:
-permissions:
-  contents: read
+    paths:
+      - backend/**
+      - web/**
+      - compose*.yml
+      - .env.example
+      - .github/workflows/test-docker-compose.yml
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-
   test-docker-compose:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: read
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
@@ -25,7 +36,7 @@ jobs:
       - run: docker compose run --rm backend bash scripts/prestart.sh
       - run: docker compose up -d --wait backend adminer
       - name: Test backend is up
-        run: curl http://localhost:8000/api/v1/utils/health-check
-      - name: Test frontend is up
-        run: curl http://localhost:8000
+        run: curl -f http://localhost:8000/api/v1/utils/health-check/
+      - name: Test web app is up
+        run: curl -f http://localhost:8000
       - run: docker compose down -v --remove-orphans

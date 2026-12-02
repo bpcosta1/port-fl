@@ -1,13 +1,18 @@
 name: Zizmor
 
 on:
-  push:
+  pull_request:
     branches:
       - main
-  pull_request:
+    paths:
+      - .github/**
   workflow_dispatch:
 
 permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   zizmor:
@@ -26,5 +31,5 @@ jobs:
       - name: Run zizmor
         uses: zizmorcore/zizmor-action@v0.8.1
         with:
-          advanced-security: ${{ github.repository_owner == 'fastapi' }}
-          annotations: ${{ github.repository_owner != 'fastapi' }}
+          advanced-security: false
+          annotations: true
