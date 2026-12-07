@@ -1,6 +1,7 @@
 import uuid
 from unittest.mock import patch
 
+import pytest
 from fastapi.testclient import TestClient
 from sqlmodel import Session, select
 
@@ -8,7 +9,7 @@ from app import crud
 from app.core.config import settings
 from app.core.security import verify_password
 from app.models import User, UserCreate
-from tests.utils.user import create_random_user
+from tests.utils.user import create_random_user, user_authentication_headers
 from tests.utils.utils import random_email, random_lower_string
 
 
@@ -38,9 +39,9 @@ def test_create_user_new_email(
     client: TestClient, superuser_token_headers: dict[str, str], db: Session
 ) -> None:
     with (
-        patch("app.utils.send_email", return_value=None),
+        patch("app.api.routes.users.send_email") as send_email,
         patch("app.core.config.settings.SMTP_HOST", "smtp.example.com"),
-        patch("app.core.config.settings.SMTP_USER", "admin@example.com"),
+        patch("app.core.config.settings.EMAILS_FROM_EMAIL", "info@example.com"),
     ):
         username = random_email()
         password = random_lower_string()
@@ -55,6 +56,7 @@ def test_create_user_new_email(
         user = crud.get_user_by_email(session=db, email=username)
         assert user
         assert user.email == created_user["email"]
+        send_email.assert_called_once()
 
 
 def test_get_existing_user_as_superuser(
@@ -316,11 +318,22 @@ def test_update_password_me_same_password_error(
     )
 
 
+@pytest.fixture
+def open_registration(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(settings, "ALLOW_OPEN_REGISTRATION", True)
+
+
+@pytest.mark.usefixtures("open_registration")
 def test_register_user(client: TestClient, db: Session) -> None:
     username = random_email()
     password = random_lower_string()
     full_name = random_lower_string()
-    data = {"email": username, "password": password, "full_name": full_name}
+    data = {
+        "email": username,
+        "password": password,
+        "full_name": full_name,
+        "is_superuser": True,
+    }
     r = client.post(
         f"{settings.API_V1_STR}/users/signup",
         json=data,
@@ -329,6 +342,7 @@ def test_register_user(client: TestClient, db: Session) -> None:
     created_user = r.json()
     assert created_user["email"] == username
     assert created_user["full_name"] == full_name
+    assert created_user["is_superuser"] is False
 
     user_query = select(User).where(User.email == username)
     user_db = db.exec(user_query).first()
@@ -339,6 +353,7 @@ def test_register_user(client: TestClient, db: Session) -> None:
     assert verified
 
 
+@pytest.mark.usefixtures("open_registration")
 def test_register_user_already_exists_error(client: TestClient) -> None:
     password = random_lower_string()
     full_name = random_lower_string()
@@ -353,6 +368,59 @@ def test_register_user_already_exists_error(client: TestClient) -> None:
     )
     assert r.status_code == 400
     assert r.json()["detail"] == "The user with this email already exists in the system"
+
+
+def test_register_user_disabled(
+    client: TestClient, db: Session, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(settings, "ALLOW_OPEN_REGISTRATION", False)
+    email = random_email()
+    r = client.post(
+        f"{settings.API_V1_STR}/users/signup",
+        json={"email": email, "password": random_lower_string()},
+    )
+    assert r.status_code == 403
+    assert crud.get_user_by_email(session=db, email=email) is None
+
+
+def test_operator_can_reset_researcher_password_without_email(
+    client: TestClient,
+    superuser_token_headers: dict[str, str],
+    normal_user_token_headers: dict[str, str],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(settings, "SMTP_HOST", None)
+    monkeypatch.setattr(settings, "ALLOW_OPEN_REGISTRATION", False)
+    email = random_email()
+    old_password = random_lower_string()
+    new_password = random_lower_string()
+    created = client.post(
+        f"{settings.API_V1_STR}/users/",
+        headers=superuser_token_headers,
+        json={"email": email, "password": old_password},
+    )
+    assert created.status_code == 200
+    assert created.json()["is_superuser"] is False
+
+    url = f"{settings.API_V1_STR}/users/{created.json()['id']}"
+    data = {"password": new_password}
+    denied = client.patch(url, headers=normal_user_token_headers, json=data)
+    assert denied.status_code == 403
+    assert user_authentication_headers(
+        client=client, email=email, password=old_password
+    )
+
+    updated = client.patch(url, headers=superuser_token_headers, json=data)
+    assert updated.status_code == 200
+    assert "hashed_password" not in updated.json()
+    old_login = client.post(
+        f"{settings.API_V1_STR}/login/access-token",
+        data={"username": email, "password": old_password},
+    )
+    assert old_login.status_code == 400
+    assert user_authentication_headers(
+        client=client, email=email, password=new_password
+    )
 
 
 def test_update_user(

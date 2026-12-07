@@ -2,6 +2,13 @@
 
 This page defines the observable capabilities PORT-FL aims to deliver. Use it to decide whether a proposed change belongs in scope and what a researcher or operator should be able to verify. The [researcher guide](../guide/designing-an-experiment.md) explains the workflow, and the [architecture overview](overview.md) explains how the system supports it.
 
+## Local authentication and access
+
+- Users sign in with a local email address and password. The API issues a JWT access token and checks the account is active before granting authenticated access.
+- Researchers (`is_superuser=false`) use the research console and manage their own account settings. Account administration requires an operator (`is_superuser=true`).
+- Operators create and manage researcher accounts and can set a new password from **Admin → Users → Edit User**. Shared installations default to operator-provisioned accounts. Set `ALLOW_OPEN_REGISTRATION=true` to allow visitors to self-register as researchers.
+- SMTP is optional. When SMTP is configured, researchers can request a password recovery link. Otherwise, the console directs them to their operator for a password reset.
+
 ## Researcher workflow
 
 1. **Define the Experiment.** Name the research question, select outcomes, and specify a baseline and the factors to vary.

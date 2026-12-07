@@ -19,6 +19,7 @@ import { Input } from "@/components/ui/input"
 import { LoadingButton } from "@/components/ui/loading-button"
 import { PasswordInput } from "@/components/ui/password-input"
 import useAuth, { isLoggedIn } from "@/hooks/useAuth"
+import { useAuthOptions } from "@/hooks/useAuthOptions"
 
 const formSchema = z
   .object({
@@ -58,6 +59,34 @@ export const Route = createFileRoute("/signup")({
 })
 
 function SignUp() {
+  const { data: authOptions, isPending } = useAuthOptions()
+
+  if (authOptions?.allow_open_registration) {
+    return <SignUpForm />
+  }
+
+  return (
+    <AuthLayout title="Sign Up">
+      <div className="flex flex-col gap-6 text-center">
+        <p className="text-sm text-muted-foreground" role="status">
+          {authOptions
+            ? "Contact your PORT-FL operator for an account."
+            : isPending
+              ? "Checking registration availability…"
+              : "Could not check registration availability. Try again later."}
+        </p>
+        <RouterLink
+          to="/login"
+          className="text-sm underline underline-offset-4"
+        >
+          Log in
+        </RouterLink>
+      </div>
+    </AuthLayout>
+  )
+}
+
+function SignUpForm() {
   const { signUpMutation } = useAuth()
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
@@ -80,16 +109,12 @@ function SignUp() {
   }
 
   return (
-    <AuthLayout>
+    <AuthLayout title="Create an account">
       <Form {...form}>
         <form
           onSubmit={form.handleSubmit(onSubmit)}
           className="flex flex-col gap-6"
         >
-          <div className="flex flex-col items-center gap-2 text-center">
-            <h1 className="text-2xl font-bold">Create an account</h1>
-          </div>
-
           <div className="grid gap-4">
             <FormField
               control={form.control}
@@ -100,6 +125,7 @@ function SignUp() {
                   <FormControl>
                     <Input
                       data-testid="full-name-input"
+                      autoComplete="name"
                       placeholder="User"
                       type="text"
                       {...field}
@@ -119,6 +145,7 @@ function SignUp() {
                   <FormControl>
                     <Input
                       data-testid="email-input"
+                      autoComplete="email"
                       placeholder="user@example.com"
                       type="email"
                       {...field}
@@ -138,6 +165,7 @@ function SignUp() {
                   <FormControl>
                     <PasswordInput
                       data-testid="password-input"
+                      autoComplete="new-password"
                       placeholder="Password"
                       {...field}
                     />
@@ -156,6 +184,7 @@ function SignUp() {
                   <FormControl>
                     <PasswordInput
                       data-testid="confirm-password-input"
+                      autoComplete="new-password"
                       placeholder="Confirm Password"
                       {...field}
                     />
@@ -174,9 +203,12 @@ function SignUp() {
             </LoadingButton>
           </div>
 
-          <div className="text-center text-sm">
+          <div className="text-center text-sm text-muted-foreground">
             Already have an account?{" "}
-            <RouterLink to="/login" className="underline underline-offset-4">
+            <RouterLink
+              to="/login"
+              className="text-foreground underline underline-offset-4"
+            >
               Log in
             </RouterLink>
           </div>

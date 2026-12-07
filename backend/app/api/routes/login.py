@@ -4,6 +4,7 @@ from typing import Annotated, Any
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import HTMLResponse
 from fastapi.security import OAuth2PasswordRequestForm
+from pydantic import BaseModel
 
 from app import crud
 from app.api.deps import CurrentUser, SessionDep, get_current_active_superuser
@@ -18,6 +19,19 @@ from app.utils import (
 )
 
 router = APIRouter(tags=["login"])
+
+
+class AuthOptions(BaseModel):
+    allow_open_registration: bool
+    password_recovery_enabled: bool
+
+
+@router.get("/login/options")
+def read_auth_options() -> AuthOptions:
+    return AuthOptions(
+        allow_open_registration=settings.ALLOW_OPEN_REGISTRATION,
+        password_recovery_enabled=settings.emails_enabled,
+    )
 
 
 @router.post("/login/access-token")
@@ -55,6 +69,11 @@ def recover_password(email: str, session: SessionDep) -> Message:
     """
     Password Recovery
     """
+    if not settings.emails_enabled:
+        return Message(
+            message="Email recovery is unavailable. Contact your PORT-FL operator to reset your password."
+        )
+
     user = crud.get_user_by_email(session=session, email=email)
 
     # Always return the same response to prevent email enumeration attacks

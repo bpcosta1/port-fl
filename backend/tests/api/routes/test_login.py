@@ -1,5 +1,6 @@
 from unittest.mock import patch
 
+import pytest
 from fastapi.testclient import TestClient
 from pwdlib.hashers.bcrypt import BcryptHasher
 from sqlmodel import Session
@@ -51,9 +52,10 @@ def test_recovery_password(
 ) -> None:
     with (
         patch("app.core.config.settings.SMTP_HOST", "smtp.example.com"),
-        patch("app.core.config.settings.SMTP_USER", "admin@example.com"),
+        patch("app.core.config.settings.EMAILS_FROM_EMAIL", "info@example.com"),
+        patch("app.api.routes.login.send_email") as send_email,
     ):
-        email = "test@example.com"
+        email = settings.EMAIL_TEST_USER
         r = client.post(
             f"{settings.API_V1_STR}/password-recovery/{email}",
             headers=normal_user_token_headers,
@@ -62,20 +64,53 @@ def test_recovery_password(
         assert r.json() == {
             "message": "If that email is registered, we sent a password recovery link"
         }
+        send_email.assert_called_once()
+        assert send_email.call_args.kwargs["email_to"] == email
 
 
-def test_recovery_password_user_not_exits(
-    client: TestClient, normal_user_token_headers: dict[str, str]
+def test_recovery_password_unknown_user(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    email = "jVgQr@example.com"
-    r = client.post(
-        f"{settings.API_V1_STR}/password-recovery/{email}",
-        headers=normal_user_token_headers,
-    )
+    monkeypatch.setattr(settings, "SMTP_HOST", "smtp.example.com")
+    monkeypatch.setattr(settings, "EMAILS_FROM_EMAIL", "info@example.com")
+    with patch("app.api.routes.login.send_email") as send_email:
+        r = client.post(f"{settings.API_V1_STR}/password-recovery/{random_email()}")
+        send_email.assert_not_called()
     # Should return 200 with generic message to prevent email enumeration attacks
     assert r.status_code == 200
     assert r.json() == {
         "message": "If that email is registered, we sent a password recovery link"
+    }
+
+
+@pytest.mark.usefixtures("normal_user_token_headers")
+def test_recovery_without_smtp(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(settings, "SMTP_HOST", None)
+    with patch("app.api.routes.login.send_email") as send_email:
+        for email in (settings.EMAIL_TEST_USER, random_email()):
+            r = client.post(f"{settings.API_V1_STR}/password-recovery/{email}")
+            assert r.status_code == 200
+            assert r.json() == {
+                "message": "Email recovery is unavailable. Contact your PORT-FL operator to reset your password."
+            }
+        send_email.assert_not_called()
+
+
+@pytest.mark.parametrize("enabled", [False, True])
+def test_auth_options(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch, enabled: bool
+) -> None:
+    monkeypatch.setattr(settings, "ALLOW_OPEN_REGISTRATION", enabled)
+    monkeypatch.setattr(settings, "SMTP_HOST", "smtp.example.com" if enabled else None)
+    monkeypatch.setattr(settings, "EMAILS_FROM_EMAIL", "info@example.com")
+
+    r = client.get(f"{settings.API_V1_STR}/login/options")
+    assert r.status_code == 200
+    assert r.json() == {
+        "allow_open_registration": enabled,
+        "password_recovery_enabled": enabled,
     }
 
 
@@ -124,6 +159,42 @@ def test_reset_password_invalid_token(
     assert "detail" in response
     assert r.status_code == 400
     assert response["detail"] == "Invalid token"
+
+
+def test_reset_password_for_unknown_account(client: TestClient) -> None:
+    token = generate_password_reset_token(email=random_email())
+    r = client.post(
+        f"{settings.API_V1_STR}/reset-password/",
+        json={"new_password": random_lower_string(), "token": token},
+    )
+    assert r.status_code == 400
+    assert r.json()["detail"] == "Invalid token"
+
+
+def test_inactive_account_cannot_log_in_or_reset_password(
+    client: TestClient, db: Session
+) -> None:
+    email = random_email()
+    password = random_lower_string()
+    create_user(
+        session=db,
+        user_create=UserCreate(email=email, password=password, is_active=False),
+    )
+
+    login = client.post(
+        f"{settings.API_V1_STR}/login/access-token",
+        data={"username": email, "password": password},
+    )
+    assert login.status_code == 400
+    assert login.json()["detail"] == "Inactive user"
+
+    token = generate_password_reset_token(email=email)
+    reset = client.post(
+        f"{settings.API_V1_STR}/reset-password/",
+        json={"new_password": random_lower_string(), "token": token},
+    )
+    assert reset.status_code == 400
+    assert reset.json()["detail"] == "Inactive user"
 
 
 def test_login_with_bcrypt_password_upgrades_to_argon2(

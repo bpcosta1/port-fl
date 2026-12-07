@@ -5,7 +5,7 @@ import { useState } from "react"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
 
-import { type UserPublic, UsersService } from "@/client"
+import { type UserPublic, UsersService, type UserUpdate } from "@/client"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import {
@@ -38,7 +38,7 @@ const formSchema = z
     password: z
       .string()
       .min(8, { message: "Password must be at least 8 characters" })
-      .optional()
+      .max(128, { message: "Password must be at most 128 characters" })
       .or(z.literal("")),
     confirm_password: z.string().optional(),
     is_superuser: z.boolean().optional(),
@@ -60,25 +60,37 @@ const EditUser = ({ user, onSuccess }: EditUserProps) => {
   const [isOpen, setIsOpen] = useState(false)
   const queryClient = useQueryClient()
   const { showSuccessToast, showErrorToast } = useCustomToast()
+  const defaultValues = {
+    email: user.email,
+    full_name: user.full_name ?? undefined,
+    is_superuser: user.is_superuser,
+    is_active: user.is_active,
+    password: "",
+    confirm_password: "",
+  }
 
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
     mode: "onBlur",
     criteriaMode: "all",
-    defaultValues: {
-      email: user.email,
-      full_name: user.full_name ?? undefined,
-      is_superuser: user.is_superuser,
-      is_active: user.is_active,
-    },
+    defaultValues,
   })
 
+  const onOpenChange = (open: boolean) => {
+    form.reset(defaultValues)
+    setIsOpen(open)
+  }
+
   const mutation = useMutation({
-    mutationFn: (data: FormData) =>
+    mutationFn: (data: UserUpdate) =>
       UsersService.updateUser({ path: { user_id: user.id }, body: data }),
-    onSuccess: () => {
-      showSuccessToast("User updated successfully")
-      setIsOpen(false)
+    onSuccess: (_, data) => {
+      showSuccessToast(
+        data.password
+          ? "Password reset successfully"
+          : "User updated successfully",
+      )
+      onOpenChange(false)
       onSuccess()
     },
     onError: handleError.bind(showErrorToast),
@@ -88,19 +100,17 @@ const EditUser = ({ user, onSuccess }: EditUserProps) => {
   })
 
   const onSubmit = (data: FormData) => {
-    // exclude confirm_password from submission data and remove password if empty
-    const { confirm_password: _, ...submitData } = data
-    if (!submitData.password) {
-      delete submitData.password
-    }
-    mutation.mutate(submitData)
+    const { confirm_password: _, password, ...userDetails } = data
+    mutation.mutate(password ? { ...userDetails, password } : userDetails)
   }
 
   return (
-    <Dialog open={isOpen} onOpenChange={setIsOpen}>
+    <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DropdownMenuItem
-        onSelect={(e) => e.preventDefault()}
-        onClick={() => setIsOpen(true)}
+        onSelect={(event) => {
+          event.preventDefault()
+          onOpenChange(true)
+        }}
       >
         <Pencil />
         Edit User
@@ -111,7 +121,7 @@ const EditUser = ({ user, onSuccess }: EditUserProps) => {
             <DialogHeader>
               <DialogTitle>Edit User</DialogTitle>
               <DialogDescription>
-                Update the user details below.
+                Leave the password fields blank to keep the current password.
               </DialogDescription>
             </DialogHeader>
             <div className="grid gap-4 py-4">
@@ -143,7 +153,12 @@ const EditUser = ({ user, onSuccess }: EditUserProps) => {
                   <FormItem>
                     <FormLabel>Full Name</FormLabel>
                     <FormControl>
-                      <Input placeholder="Full name" type="text" {...field} />
+                      <Input
+                        placeholder="Full name"
+                        type="text"
+                        {...field}
+                        value={field.value ?? ""}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -155,11 +170,12 @@ const EditUser = ({ user, onSuccess }: EditUserProps) => {
                 name="password"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Set Password</FormLabel>
+                    <FormLabel>New Password</FormLabel>
                     <FormControl>
                       <Input
                         placeholder="Password"
                         type="password"
+                        autoComplete="new-password"
                         {...field}
                       />
                     </FormControl>
@@ -178,6 +194,7 @@ const EditUser = ({ user, onSuccess }: EditUserProps) => {
                       <Input
                         placeholder="Password"
                         type="password"
+                        autoComplete="new-password"
                         {...field}
                       />
                     </FormControl>

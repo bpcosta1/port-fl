@@ -21,6 +21,7 @@ import {
 import { Input } from "@/components/ui/input"
 import { LoadingButton } from "@/components/ui/loading-button"
 import { isLoggedIn } from "@/hooks/useAuth"
+import { useAuthOptions } from "@/hooks/useAuthOptions"
 import useCustomToast from "@/hooks/useCustomToast"
 import { handleError } from "@/utils"
 
@@ -49,6 +50,34 @@ export const Route = createFileRoute("/recover-password")({
 })
 
 function RecoverPassword() {
+  const { data: authOptions, isPending } = useAuthOptions()
+
+  if (authOptions?.password_recovery_enabled) {
+    return <RecoverPasswordForm />
+  }
+
+  return (
+    <AuthLayout title="Password Recovery">
+      <div className="flex flex-col gap-6 text-center">
+        <p className="text-sm text-muted-foreground" role="status">
+          {authOptions
+            ? "Email recovery is unavailable. Contact your PORT-FL operator to reset your password."
+            : isPending
+              ? "Checking password recovery availability…"
+              : "Could not check password recovery availability. Try again later."}
+        </p>
+        <RouterLink
+          to="/login"
+          className="text-sm underline underline-offset-4"
+        >
+          Log in
+        </RouterLink>
+      </div>
+    </AuthLayout>
+  )
+}
+
+function RecoverPasswordForm() {
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -57,16 +86,11 @@ function RecoverPassword() {
   })
   const { showSuccessToast, showErrorToast } = useCustomToast()
 
-  const recoverPassword = async (data: FormData) => {
-    await LoginService.recoverPassword({
-      path: { email: data.email },
-    })
-  }
-
   const mutation = useMutation({
-    mutationFn: recoverPassword,
-    onSuccess: () => {
-      showSuccessToast("Password recovery email sent successfully")
+    mutationFn: (data: FormData) =>
+      LoginService.recoverPassword({ path: { email: data.email } }),
+    onSuccess: ({ data }) => {
+      showSuccessToast(data.message)
       form.reset()
     },
     onError: handleError.bind(showErrorToast),
@@ -78,16 +102,12 @@ function RecoverPassword() {
   }
 
   return (
-    <AuthLayout>
+    <AuthLayout title="Password Recovery">
       <Form {...form}>
         <form
           onSubmit={form.handleSubmit(onSubmit)}
           className="flex flex-col gap-6"
         >
-          <div className="flex flex-col items-center gap-2 text-center">
-            <h1 className="text-2xl font-bold">Password Recovery</h1>
-          </div>
-
           <div className="grid gap-4">
             <FormField
               control={form.control}
@@ -98,6 +118,7 @@ function RecoverPassword() {
                   <FormControl>
                     <Input
                       data-testid="email-input"
+                      autoComplete="email"
                       placeholder="user@example.com"
                       type="email"
                       {...field}
@@ -117,9 +138,12 @@ function RecoverPassword() {
             </LoadingButton>
           </div>
 
-          <div className="text-center text-sm">
+          <div className="text-center text-sm text-muted-foreground">
             Remember your password?{" "}
-            <RouterLink to="/login" className="underline underline-offset-4">
+            <RouterLink
+              to="/login"
+              className="text-foreground underline underline-offset-4"
+            >
               Log in
             </RouterLink>
           </div>

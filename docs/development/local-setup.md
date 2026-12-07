@@ -16,6 +16,8 @@ cp .env.example .env
 
 `.env` is gitignored so local overrides and future credentials (such as DIATEAM/HAPI tokens) are never committed. Docker Compose overrides `localhost` hostnames inside containers automatically.
 
+The operator account uses `FIRST_SUPERUSER` and `FIRST_SUPERUSER_PASSWORD`. To test public signup, set `ALLOW_OPEN_REGISTRATION=true` before starting the backend. The example SMTP settings target Mailpit for local email recovery. To run locally without email recovery, omit `EMAILS_FROM_EMAIL`.
+
 ## 2. Run backend and web console locally (recommended loop)
 
 Start PostgreSQL and Mailpit in Docker Compose from the project root:

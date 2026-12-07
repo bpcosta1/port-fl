@@ -33,12 +33,12 @@ cd web && bun run build
 
 ### End-to-end tests (Playwright)
 
-Start the Compose stack and run Playwright:
+Start the Compose stack with open registration enabled for the signup and email recovery tests:
 
 ```bash
 docker compose run --rm backend bash scripts/prestart.sh
-docker compose up -d --wait backend
-bun run test
+ALLOW_OPEN_REGISTRATION=true docker compose up -d --wait backend mailpit
+VITE_API_URL=http://localhost:8000 MAILPIT_HOST=http://localhost:8025 bun run test
 ```
 
 Use `bun run test:ui` to run Playwright interactively, and `docker compose down -v` afterwards to clean up test data.

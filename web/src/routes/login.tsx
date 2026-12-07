@@ -21,6 +21,7 @@ import { Input } from "@/components/ui/input"
 import { LoadingButton } from "@/components/ui/loading-button"
 import { PasswordInput } from "@/components/ui/password-input"
 import useAuth, { isLoggedIn } from "@/hooks/useAuth"
+import { useAuthOptions } from "@/hooks/useAuthOptions"
 
 const formSchema = z.object({
   username: z.email({ message: "Invalid email address" }),
@@ -52,6 +53,7 @@ export const Route = createFileRoute("/login")({
 
 function Login() {
   const { loginMutation } = useAuth()
+  const { data: authOptions } = useAuthOptions()
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
     mode: "onBlur",
@@ -68,16 +70,12 @@ function Login() {
   }
 
   return (
-    <AuthLayout>
+    <AuthLayout title="Log in to PORT-FL">
       <Form {...form}>
         <form
           onSubmit={form.handleSubmit(onSubmit)}
           className="flex flex-col gap-6"
         >
-          <div className="flex flex-col items-center gap-2 text-center">
-            <h1 className="text-2xl font-bold">Login to your account</h1>
-          </div>
-
           <div className="grid gap-4">
             <FormField
               control={form.control}
@@ -88,6 +86,7 @@ function Login() {
                   <FormControl>
                     <Input
                       data-testid="email-input"
+                      autoComplete="username"
                       placeholder="user@example.com"
                       type="email"
                       {...field}
@@ -115,6 +114,7 @@ function Login() {
                   <FormControl>
                     <PasswordInput
                       data-testid="password-input"
+                      autoComplete="current-password"
                       placeholder="Password"
                       {...field}
                     />
@@ -129,12 +129,23 @@ function Login() {
             </LoadingButton>
           </div>
 
-          <div className="text-center text-sm">
-            Don't have an account yet?{" "}
-            <RouterLink to="/signup" className="underline underline-offset-4">
-              Sign up
-            </RouterLink>
-          </div>
+          {authOptions && (
+            <div className="text-center text-sm text-muted-foreground">
+              {authOptions.allow_open_registration ? (
+                <>
+                  Don't have an account yet?{" "}
+                  <RouterLink
+                    to="/signup"
+                    className="text-foreground underline underline-offset-4"
+                  >
+                    Sign up
+                  </RouterLink>
+                </>
+              ) : (
+                "Need an account? Contact your PORT-FL operator."
+              )}
+            </div>
+          )}
         </form>
       </Form>
     </AuthLayout>

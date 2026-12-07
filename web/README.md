@@ -59,8 +59,8 @@ bun run lint
 
 # Playwright E2E against Docker Compose stack
 docker compose run --rm backend bash scripts/prestart.sh
-docker compose up -d --wait backend
-bun run test
+ALLOW_OPEN_REGISTRATION=true docker compose up -d --wait backend mailpit
+VITE_API_URL=http://localhost:8000 MAILPIT_HOST=http://localhost:8025 bun run test
 ```
 
 Use `bun run test:ui` for interactive Playwright mode and `docker compose down -v` afterwards to clean up test data.

@@ -29,6 +29,27 @@ test("Continue button is visible", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Continue" })).toBeVisible()
 })
 
+test("Recovery without SMTP directs visitors to the operator", async ({
+  page,
+}) => {
+  await page.route("**/api/v1/login/options", (route) =>
+    route.fulfill({
+      json: {
+        allow_open_registration: false,
+        password_recovery_enabled: false,
+      },
+    }),
+  )
+
+  await page.goto("/login")
+  await page.getByRole("link", { name: "Forgot your password?" }).click()
+  await expect(
+    page.getByText("Contact your PORT-FL operator to reset your password."),
+  ).toBeVisible()
+  await expect(page.getByTestId("email-input")).toHaveCount(0)
+  await expect(page.getByRole("link", { name: "Log in" })).toBeVisible()
+})
+
 test("User can reset password successfully using the link", async ({
   page,
   request,
