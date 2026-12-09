@@ -41,5 +41,7 @@ jobs:
         run: uv sync --all-packages
       - name: Install web dependencies
         run: bun ci
+      - name: Prepare environment file
+        run: cp .env.example .env
       - name: Run prek - pre-commit
         run: uv run prek run --from-ref origin/${GITHUB_BASE_REF} --to-ref HEAD --show-diff-on-failure

@@ -96,6 +96,32 @@ test.describe("Admin user management", () => {
     await expect(page.getByText(updatedName)).toBeVisible()
   })
 
+  test("Reset a researcher's password", async ({ page, browser, baseURL }) => {
+    const email = randomEmail()
+    const password = randomPassword()
+    const newPassword = randomPassword()
+    await createUser({ email, password })
+
+    await page.goto("/admin")
+    const userRow = page.getByRole("row").filter({ hasText: email })
+    await userRow.getByRole("button").click()
+    await page.getByRole("menuitem", { name: "Edit User" }).click()
+    await page.getByLabel("New Password").fill(newPassword)
+    await page.getByLabel("Confirm Password").fill(newPassword)
+    await page.getByRole("button", { name: "Save" }).click()
+    await expect(page.getByText("Password reset successfully")).toBeVisible()
+
+    const researcher = await browser.newPage({
+      baseURL,
+      storageState: { cookies: [], origins: [] },
+    })
+    try {
+      await logInUser(researcher, email, newPassword)
+    } finally {
+      await researcher.close()
+    }
+  })
+
   test("Delete a user successfully", async ({ page }) => {
     await page.goto("/admin")
 

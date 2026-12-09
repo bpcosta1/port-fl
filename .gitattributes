@@ -1,2 +1,5 @@
 * text=auto
 *.sh text eol=lf
+
+# The OpenAPI generator preserves indentation on blank lines.
+web/src/client/** whitespace=-blank-at-eol

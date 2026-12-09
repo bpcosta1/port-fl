@@ -5,6 +5,20 @@ export type ClientOptions = {
 };
 
 /**
+ * AuthOptions
+ */
+export type AuthOptions = {
+    /**
+     * Allow Open Registration
+     */
+    allow_open_registration: boolean;
+    /**
+     * Password Recovery Enabled
+     */
+    password_recovery_enabled: boolean;
+};
+
+/**
  * Body_login-login_access_token
  */
 export type Body_login_login_access_token = {
@@ -341,6 +355,22 @@ export type ValidationError = {
         [key: string]: unknown;
     };
 };
+
+export type loginReadAuthOptionsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/login/options';
+};
+
+export type loginReadAuthOptionsResponses = {
+    /**
+     * Successful Response
+     */
+    200: AuthOptions;
+};
+
+export type loginReadAuthOptionsResponse = loginReadAuthOptionsResponses[keyof loginReadAuthOptionsResponses];
 
 export type loginLoginAccessTokenData = {
     body: Body_login_login_access_token;

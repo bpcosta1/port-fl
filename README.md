@@ -25,6 +25,8 @@ The [official documentation site](https://bpcosta1.github.io/port-fl/) is the pr
 
 PORT-FL is under active development. The FastAPI + PostgreSQL + React/TypeScript platform baseline — including authentication, database migrations, OpenAPI TypeScript SDK generation, CI/CD, and documentation publishing — is in place with capability packages scaffolded under `backend/app/` (`users`, `experiments`, `testbeds`, `deployments`, `runs`). Domain workflows, infrastructure reconciliation, and FL execution orchestration are being built incrementally against the architecture specs.
 
+Operators provision accounts and can reset researcher passwords from the Admin panel. Open signup is opt-in through `ALLOW_OPEN_REGISTRATION=true`. SMTP is optional for local accounts.
+
 ## Contributing
 
 Contributions, design reviews, and bug reports are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for the branching, PR, and review workflow, and [Local setup](docs/development/local-setup.md) to run the stack locally.

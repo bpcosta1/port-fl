@@ -97,16 +97,12 @@ function ResetPassword() {
   }
 
   return (
-    <AuthLayout>
+    <AuthLayout title="Reset Password">
       <Form {...form}>
         <form
           onSubmit={form.handleSubmit(onSubmit)}
           className="flex flex-col gap-6"
         >
-          <div className="flex flex-col items-center gap-2 text-center">
-            <h1 className="text-2xl font-bold">Reset Password</h1>
-          </div>
-
           <div className="grid gap-4">
             <FormField
               control={form.control}
@@ -117,6 +113,7 @@ function ResetPassword() {
                   <FormControl>
                     <PasswordInput
                       data-testid="new-password-input"
+                      autoComplete="new-password"
                       placeholder="New Password"
                       {...field}
                     />
@@ -135,6 +132,7 @@ function ResetPassword() {
                   <FormControl>
                     <PasswordInput
                       data-testid="confirm-password-input"
+                      autoComplete="new-password"
                       placeholder="Confirm Password"
                       {...field}
                     />
@@ -153,9 +151,12 @@ function ResetPassword() {
             </LoadingButton>
           </div>
 
-          <div className="text-center text-sm">
+          <div className="text-center text-sm text-muted-foreground">
             Remember your password?{" "}
-            <RouterLink to="/login" className="underline underline-offset-4">
+            <RouterLink
+              to="/login"
+              className="text-foreground underline underline-offset-4"
+            >
               Log in
             </RouterLink>
           </div>

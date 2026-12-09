@@ -33,6 +33,31 @@ test("Inputs are visible, empty and editable", async ({ page }) => {
   await verifyInput(page, "confirm-password-input")
 })
 
+test("Closed registration directs visitors to the operator", async ({
+  page,
+}) => {
+  await page.route("**/api/v1/login/options", (route) =>
+    route.fulfill({
+      json: {
+        allow_open_registration: false,
+        password_recovery_enabled: false,
+      },
+    }),
+  )
+
+  await page.goto("/login")
+  await expect(page.getByText("Need an account?")).toBeVisible()
+  await expect(page.getByRole("link", { name: "Sign up" })).toHaveCount(0)
+
+  await page.goto("/signup")
+  await expect(
+    page.getByText("Contact your PORT-FL operator for an account."),
+  ).toBeVisible()
+  await expect(page.getByRole("button", { name: "Sign Up" })).toHaveCount(0)
+  await page.getByRole("link", { name: "Log in" }).click()
+  await expect(page).toHaveURL(/\/login$/)
+})
+
 test("Sign Up button is visible", async ({ page }) => {
   await page.goto("/signup")
 
@@ -50,9 +75,11 @@ test("Sign up with valid name, email, and password", async ({ page }) => {
   const email = randomEmail()
   const password = randomPassword()
 
-  await page.goto("/signup")
+  await page.goto("/login")
+  await page.getByRole("link", { name: "Sign up" }).click()
   await fillForm(page, full_name, email, password, password)
   await page.getByRole("button", { name: "Sign Up" }).click()
+  await expect(page).toHaveURL(/\/login$/)
 })
 
 test("Sign up with invalid email", async ({ page }) => {

@@ -50,6 +50,8 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+    env:
+      ALLOW_OPEN_REGISTRATION: "true"
     steps:
       - uses: actions/checkout@v7.0.1
         with:
