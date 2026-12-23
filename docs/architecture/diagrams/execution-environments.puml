@@ -1,22 +1,29 @@
 @startuml
 !include diagram-style.iuml
-title Management and execution placement
-package "Standalone reference host" {
- rectangle "PORT-FL management services" as Local CONTROL_CARD
- rectangle "K3s server + experimental Pods" as Single EXPERIMENT_CARD
- Local --> Single : Kubernetes API
+title Two installation modes, three execution options
+skinparam shadowing false
+skinparam backgroundColor #FFFFFF
+skinparam packageStyle rectangle
+skinparam defaultTextAlignment center
+package "Standalone" {
+ rectangle "<b>PORT-FL</b>\nOperator-managed host" as Local CONTROL_CARD
+ rectangle "<b>One Linux host</b>\nSingle-node K3s" as Host EXTERNAL_CARD
+ rectangle "<b>Container nodes</b>\nK3s Pods and\nexperimental links" as A EXPERIMENT_CARD
+ Local -[CONTROL_LINE]-> Host : use host
+ Host --> A
 }
-package "DIATEAM installation" {
- rectangle "Management host (placement open)\nPORT-FL controller + provider" as Manager CONTROL_CARD
- rectangle "HAPI" as H EXTERNAL_CARD
- rectangle "Execution VM\nK3s server" as Server EXPERIMENT_CARD
- rectangle "Additional execution VMs\nK3s workers" as Workers EXPERIMENT_CARD
- actor "Researcher" as Researcher
- Researcher --> Manager : dashboard / PORT-FL API
- Manager --> H : authorized VM requests
- H --> Server : provision
- H --> Workers : provision before Run
- Manager --> Server : Kubernetes API
- Workers --> Server : join cluster
+package "DIATEAM Cyber Range" {
+ rectangle "<b>PORT-FL</b>\nHAPI integration" as Manager CONTROL_CARD
+ rectangle "<b>K3s host VMs</b>\nServer and optional workers" as Cluster EXTERNAL_CARD
+ rectangle "<b>Dedicated VMs</b>\nOne per experimental node" as Dedicated EXTERNAL_CARD
+ rectangle "<b>Container nodes</b>\nK3s Pods and\nexperimental links" as B EXPERIMENT_CARD
+ rectangle "<b>VM nodes</b>\nGuest workloads and\nrange networks" as C EXPERIMENT_CARD
+ Manager -[CONTROL_LINE]-> Cluster : acquire or reuse
+ Manager -[CONTROL_LINE]-> Dedicated : provision via HAPI
+ Cluster --> B
+ Dedicated --> C
 }
+Local -[hidden]right- Manager
+Host -[hidden]right- Cluster
+Cluster -[hidden]right- Dedicated
 @enduml

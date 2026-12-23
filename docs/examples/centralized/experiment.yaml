@@ -1,0 +1,15 @@
+metadata:
+  name: centralized
+  title: Train MNIST on ten clients
+execution:
+  stop_on: workload_complete
+  seed: 42
+  max_duration: "1h"
+workload:
+  fl:
+    job: "artifact://jobs/mnist-fedavg-v1"
+    clients: 10
+outputs:
+  fl: {}
+variants:
+  baseline: {}

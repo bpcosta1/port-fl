@@ -1,0 +1,126 @@
+{
+  "metadata": {
+    "name": "ghosts-traffic",
+    "title": "Capture benign workstation traffic for NIDS training",
+    "research_question": "What benign flow baseline is observed at internal servers during 30 minutes of simulated office and remote workstation activity?"
+  },
+  "execution": {
+    "stop_on": "max_duration",
+    "seed": 42,
+    "max_duration": "30m"
+  },
+  "testbed": {
+    "defaults": {
+      "runtime": "vm",
+      "resources": {
+        "cpu": 2,
+        "memory": "4Gi",
+        "storage": "20Gi"
+      }
+    },
+    "subnets": {
+      "workstations": {
+        "cidr": {
+          "address": "192.168.10.0",
+          "mask": 24
+        }
+      },
+      "remote_workers": {},
+      "servers": {}
+    },
+    "nodes": {
+      "win1": {
+        "subnet": "workstations",
+        "environment": "win11-ghosts:1.0.0",
+        "resources": {
+          "storage": "40Gi"
+        }
+      },
+      "rmt1": {
+        "subnet": "remote_workers",
+        "environment": "win11-ghosts:1.0.0",
+        "resources": {
+          "storage": "40Gi"
+        }
+      },
+      "web1": {
+        "subnet": "servers",
+        "environment": "ubuntu-24.04-web:1.0.0"
+      },
+      "mail1": {
+        "subnet": "servers",
+        "environment": "ubuntu-24.04-mail:1.0.0",
+        "resources": {
+          "storage": "25Gi"
+        }
+      }
+    },
+    "policy": {
+      "rules": [
+        {
+          "action": "allow",
+          "from": [
+            "workstations",
+            "remote_workers"
+          ],
+          "to": "web1",
+          "ports": [
+            443
+          ]
+        },
+        {
+          "action": "allow",
+          "from": [
+            "workstations",
+            "remote_workers"
+          ],
+          "to": "mail1"
+        },
+        {
+          "action": "deny",
+          "from": "any",
+          "to": "any"
+        }
+      ]
+    }
+  },
+  "workload": {
+    "ghosts": {
+      "profiles": {
+        "office_worker": {
+          "activities": [
+            "web",
+            "email"
+          ],
+          "targets": {
+            "web": "web1",
+            "email": "mail1"
+          },
+          "intensity": "medium"
+        }
+      },
+      "nodes": {
+        "win1": "office_worker",
+        "rmt1": "office_worker"
+      }
+    }
+  },
+  "outputs": {
+    "pcap": {
+      "max_size": "2Gi"
+    },
+    "flows": {
+      "subnets": ["servers"],
+      "format": "parquet",
+      "active_timeout": "60s",
+      "idle_timeout": "15s"
+    },
+    "ghosts": {
+      "activities": true,
+      "logs": true
+    }
+  },
+  "variants": {
+    "baseline": {}
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "nvflare_version": "2.9.0",
+  "environment": "nvflare-pytorch:1.0.0",
+  "supported_patterns": ["centralized"],
+  "parameters": {
+    "num_rounds": { "type": "integer", "minimum": 1, "default": 10 },
+    "local_epochs": { "type": "integer", "minimum": 1, "default": 2 },
+    "learning_rate": { "type": "number", "minimum": 0.000001, "maximum": 1 }
+  }
+}

@@ -1,0 +1,83 @@
+@startuml
+!include diagram-style.iuml
+title How PORT-FL will prepare a testbed and run an experiment
+skinparam shadowing false
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontColor #163047
+skinparam sequence {
+  ArrowColor CONTROL_LINE
+  ArrowFontColor #163047
+  ArrowFontSize 14
+  LifeLineBorderColor #94A3B8
+  ParticipantBorderColor CONTROL_LINE
+  ParticipantFontStyle bold
+  DividerBackgroundColor #E0F2FE
+  DividerBorderColor #7DD3FC
+  DividerFontColor #075985
+  GroupBorderColor #64748B
+  GroupHeaderFontColor #334155
+  GroupBackgroundColor #F1F5F9
+}
+skinparam noteBackgroundColor #F8FAFC
+skinparam noteBorderColor #94A3B8
+
+participant "Research\nclient" as Client EXTERNAL_CARD
+participant "Public\nREST API" as API CONTROL_CARD
+participant "Run\norchestrator" as Run CONTROL_CARD
+participant "Infrastructure\ncontroller" as IC CONTROL_CARD
+participant "InfrastructureProvider" as Infra EXPERIMENT_CARD
+participant "NetworkProvider" as Net EXPERIMENT_CARD
+participant "RuntimeProvider" as RT EXPERIMENT_CARD
+
+== 1 - Upload an Experiment ==
+Client -> API : Submit an experiment\nand its variants
+API -> API : Check permissions and\nresolve which nodes\nand links each variant needs
+API -> IC : Check resource availability
+IC --> API : Confirm that the required resources are available
+API --> Client : Show confirmation
+
+== 2 - Start a Run for a Variant ==
+Client -> API : Run a variant
+API ->> Run : Start preparing\nthe Run
+Run -> IC : Prepare the testbed
+IC -> IC : Check what already exists\nand what needs to change
+
+== 3 - Provision the infrastructure ==
+alt Containers on Standalone
+  note over IC, Infra : Use the existing K3s host. PORT-FL does not need to request any VMs.
+else Containers on DIATEAM
+  IC -> Infra : Reuse K3s hosts or request\nmore VMs through HAPI
+  Infra --> IC : List the available hosts
+else Dedicated VMs on DIATEAM
+  IC -> Infra : Use HAPI to provide\none VM per node
+  Infra --> IC : Identify each node's VM
+end
+
+== 4 - Prepare the workload ==
+alt Containers on either installation
+  IC -> RT : What does each Pod need to run?
+  RT --> IC : List the images, commands, resources and volumes
+  IC -> Net : Set up the nodes and links together on K3s
+else Dedicated VMs on DIATEAM
+  IC -> Net : Connect the VMs to the range networks\nthrough HAPI
+  IC -> RT : Get each VM ready to run its workload
+end
+IC -> Net : Set the initial link conditions. Check routes,\nisolation and traffic capture points
+Net --> IC : Confirm that the network matches the plan
+IC -> RT : Is each node in the right place and ready to run?
+RT --> IC : Confirm that all nodes are in place and ready
+IC --> Run : Deployment ready
+
+== 5 - Run, save the results and clean up ==
+Run -> RT : Load the data and settings, start monitoring, then start the workload
+Run -> IC : Watch for changes\nto the testbed
+IC -> Net : Apply the scheduled link changes
+Net --> IC : Report what changed and when
+Run -> RT : Collect the outputs when the Run finishes
+RT --> Run : Return the results and files
+Run -> Run : Save the results
+Run -> IC : Follow the chosen\ncleanup policy
+note over IC, RT : By default, release only the resources that belong to this Deployment.\nThe researcher can also choose to reset the workloads or keep the testbed for inspection.\nShared hosts and saved results remain available in all three cases.
+Client -> API : Get the results
+API --> Client : Show the results\nof the completed Run
+@enduml

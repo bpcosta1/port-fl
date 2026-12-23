@@ -44,12 +44,12 @@ VITE_API_URL=https://my-domain.example.com
 
 ## Code Structure
 
-- `web/src/routes` — File-based TanStack Router pages
-- `web/src/client` — Generated OpenAPI TypeScript SDK
-- `web/src/components` — Feature components and shadcn/ui primitives (`ui/`)
-- `web/src/hooks` — Custom React hooks
-- `web/src/lib` — Shared web utilities
-- `web/public` — Static assets
+- `web/src/routes` - File-based TanStack Router pages
+- `web/src/client` - Generated OpenAPI TypeScript SDK
+- `web/src/components` - Feature components and shadcn/ui primitives (`ui/`)
+- `web/src/hooks` - Custom React hooks
+- `web/src/lib` - Shared web utilities
+- `web/public` - Static assets
 
 ## Linting & End-to-End Tests (Playwright)
 
