@@ -1,0 +1,399 @@
+{
+  "metadata": {
+    "name": "enterprise-fl-aggregation",
+    "title": "Centralized vs. hierarchical FL on an enterprise network",
+    "research_question": "How do hierarchical aggregation, an isolated WAN outage and compound WAN degradation affect FL completion time and link traffic on a segmented enterprise network?"
+  },
+  "execution": {
+    "stop_on": "workload_complete",
+    "seed": 42,
+    "max_duration": "30m"
+  },
+  "testbed": {
+    "defaults": {
+      "runtime": "vm",
+      "environment": "nvflare-pytorch:1.0.0",
+      "resources": {
+        "cpu": 2,
+        "memory": "4Gi",
+        "storage": "20Gi"
+      }
+    },
+    "subnets": {
+      "workstations": {
+        "cidr": {
+          "address": "192.168.10.0",
+          "mask": 24
+        }
+      },
+      "remote_workers": {},
+      "servers": {},
+      "fl_aggregation": {},
+      "campus_fl_trainers": {},
+      "collaborator_1": {},
+      "collaborator_2": {}
+    },
+    "nodes": {
+      "win1": {
+        "subnet": "workstations",
+        "environment": "win11-ghosts:1.0.0",
+        "resources": {
+          "storage": "40Gi"
+        }
+      },
+      "rmt1": {
+        "subnet": "remote_workers",
+        "environment": "win11-ghosts:1.0.0",
+        "resources": {
+          "storage": "40Gi"
+        }
+      },
+      "web1": {
+        "subnet": "servers",
+        "environment": "ubuntu-24.04-web:1.0.0"
+      },
+      "mail1": {
+        "subnet": "servers",
+        "environment": "ubuntu-24.04-mail:1.0.0",
+        "resources": {
+          "storage": "25Gi"
+        }
+      },
+      "root_agg": {
+        "subnet": "fl_aggregation",
+        "resources": {
+          "cpu": 4,
+          "memory": "8Gi"
+        }
+      },
+      "campus_trainer_1": {
+        "subnet": "campus_fl_trainers",
+        "resources": {
+          "memory": "2Gi",
+          "storage": "15Gi"
+        }
+      },
+      "campus_trainer_2": {
+        "subnet": "campus_fl_trainers",
+        "resources": {
+          "memory": "2Gi",
+          "storage": "15Gi"
+        }
+      },
+      "col_1_trainer": {
+        "subnet": "collaborator_1",
+        "resources": {
+          "memory": "2Gi",
+          "storage": "15Gi"
+        }
+      },
+      "col_2_trainer": {
+        "subnet": "collaborator_2",
+        "resources": {
+          "memory": "2Gi",
+          "storage": "15Gi"
+        }
+      },
+      "campus_agg": {
+        "subnet": "fl_aggregation"
+      },
+      "external_agg": {
+        "subnet": "fl_aggregation"
+      }
+    },
+    "links": {
+      "workstations_to_servers": {
+        "from": "workstations",
+        "to": "servers",
+        "conditions": {
+          "bandwidth": "1Gbps",
+          "latency": "2ms"
+        }
+      },
+      "remote_vpn_uplink": {
+        "from": "remote_workers",
+        "to": "servers",
+        "conditions": {
+          "latency": "25ms",
+          "jitter": "4ms",
+          "forward": {
+            "bandwidth": "15Mbps",
+            "loss": 0.005
+          },
+          "reverse": {
+            "bandwidth": "50Mbps",
+            "loss": 0.001
+          }
+        }
+      },
+      "campus_fl_uplink": {
+        "from": "campus_fl_trainers",
+        "to": "fl_aggregation",
+        "conditions": {
+          "bandwidth": "50Mbps",
+          "latency": "10ms"
+        }
+      },
+      "collaborator_1_wan": {
+        "from": "collaborator_1",
+        "to": "fl_aggregation",
+        "conditions": {
+          "bandwidth": "20Mbps",
+          "latency": "35ms",
+          "jitter": "5ms",
+          "loss": 0.005
+        }
+      },
+      "collaborator_2_wan": {
+        "from": "collaborator_2",
+        "to": "fl_aggregation",
+        "conditions": {
+          "latency": "40ms",
+          "forward": {
+            "bandwidth": "10Mbps",
+            "loss": 0.01
+          },
+          "reverse": {
+            "bandwidth": "40Mbps",
+            "loss": 0.002
+          }
+        }
+      }
+    },
+    "policy": {
+      "rules": [
+        {
+          "action": "allow",
+          "from": [
+            "workstations",
+            "remote_workers"
+          ],
+          "to": "web1",
+          "ports": [
+            443
+          ]
+        },
+        {
+          "action": "allow",
+          "from": [
+            "workstations",
+            "remote_workers"
+          ],
+          "to": "mail1",
+          "ports": [
+            25
+          ]
+        },
+        {
+          "action": "allow",
+          "from": [
+            "campus_trainer_1",
+            "campus_trainer_2",
+            "col_1_trainer",
+            "col_2_trainer",
+            "campus_agg",
+            "external_agg"
+          ],
+          "to": "root_agg"
+        },
+        {
+          "action": "deny",
+          "from": "any",
+          "to": "any"
+        }
+      ]
+    }
+  },
+  "workload": {
+    "fl": {
+      "job": "artifact://jobs/enterprise-fedavg-v1",
+      "clients": [
+        "campus_trainer_1",
+        "campus_trainer_2",
+        "col_1_trainer",
+        "col_2_trainer"
+      ],
+      "communication": {
+        "pattern": "centralized",
+        "server": "root_agg"
+      },
+      "datasets": {
+        "assignments": {
+          "campus_trainer_1": "dataset://campus-trainer-1",
+          "campus_trainer_2": "dataset://campus-trainer-2",
+          "col_1_trainer": "dataset://col-1-trainer",
+          "col_2_trainer": "dataset://col-2-trainer"
+        }
+      },
+      "parameters": {
+        "num_rounds": 20
+      }
+    },
+    "ghosts": {
+      "profiles": {
+        "office_worker": {
+          "activities": [
+            "web",
+            "email"
+          ],
+          "targets": {
+            "web": "web1",
+            "email": "mail1"
+          },
+          "intensity": "medium"
+        }
+      },
+      "nodes": {
+        "win1": "office_worker",
+        "rmt1": "office_worker"
+      }
+    },
+    "custom": {
+      "tasks": {
+        "simulate_denials": {
+          "script": "artifact://scripts/synthetic_denials.py",
+          "node": "web1",
+          "parameters": {
+            "scenario": {
+              "client_ips": {
+                "local_employee": "node://win1",
+                "remote_employee": "node://rmt1"
+              },
+              "denials_per_client": 3
+            }
+          }
+        }
+      }
+    }
+  },
+  "outputs": {
+    "pcap": {
+      "subnets": [
+        "workstations",
+        "servers",
+        "fl_aggregation",
+        "campus_fl_trainers",
+        "collaborator_1",
+        "collaborator_2"
+      ]
+    },
+    "metrics": {
+      "nodes": [
+        "root_agg",
+        "campus_agg",
+        "external_agg"
+      ],
+      "interval": "1s",
+      "collect": [
+        "cpu",
+        "memory",
+        "network"
+      ]
+    },
+    "links": {
+      "interval": "1s",
+      "names": [
+        "campus_fl_uplink",
+        "collaborator_1_wan",
+        "collaborator_2_wan"
+      ],
+      "collect": [
+        "throughput",
+        "bytes",
+        "packets",
+        "drops"
+      ]
+    },
+    "custom": {
+      "logs": true,
+      "artifacts": true
+    }
+  },
+  "variants": {
+    "centralized_fl": {},
+    "hierarchical_fl": {
+      "workload": {
+        "fl": {
+          "communication": {
+            "pattern": "hierarchical",
+            "server": "root_agg",
+            "aggregators": {
+              "campus_agg": {
+                "clients": [
+                  "campus_trainer_1",
+                  "campus_trainer_2"
+                ]
+              },
+              "external_agg": {
+                "clients": [
+                  "col_1_trainer",
+                  "col_2_trainer"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "centralized_fl_wan_outage": {
+      "testbed": {
+        "links": {
+          "collaborator_1_wan": {
+            "schedule": [
+              {
+                "at": "10m",
+                "conditions": {
+                  "enabled": false
+                }
+              },
+              {
+                "at": "12m",
+                "conditions": {
+                  "enabled": true
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "centralized_fl_wan_degradation_and_outage": {
+      "testbed": {
+        "links": {
+          "collaborator_1_wan": {
+            "schedule": [
+              {
+                "at": "5m",
+                "conditions": {
+                  "bandwidth": "5Mbps",
+                  "latency": "100ms",
+                  "loss": 0.05
+                }
+              },
+              {
+                "at": "10m",
+                "conditions": {
+                  "enabled": false
+                }
+              },
+              {
+                "at": "12m",
+                "conditions": {
+                  "enabled": true
+                }
+              },
+              {
+                "at": "15m",
+                "conditions": {
+                  "bandwidth": "20Mbps",
+                  "latency": "35ms",
+                  "loss": 0.005
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

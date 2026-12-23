@@ -8,7 +8,7 @@ Deployment and teardown span multiple resource managers. Requests can fail partw
 
 ## Decision
 
-Store immutable snapshots of Testbed Definitions and versioned desired Deployment configurations. Keep desired configuration, observed infrastructure state and deployment status separate. Reconcile deployment-owned resources through the Kubernetes API, Network Agent and applicable provider boundary using stable identity and idempotent operations.
+Store immutable snapshots of Testbed Definitions and versioned desired Deployment configurations. Keep desired configuration, observed infrastructure state and deployment status separate. Reconcile deployment-owned resources through the selected [infrastructure, runtime and network providers](003-infrastructure-provider-boundary.md) using stable identity and idempotent operations.
 
 Pin resolved infrastructure and experiment settings to each Run. Record changes and drift that affect an active run and apply change controls before disruptive reconciliation.
 

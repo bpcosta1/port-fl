@@ -1,0 +1,65 @@
+{
+  "metadata": {
+    "name": "client-scaling",
+    "title": "Compare 10, 50 and 100 training clients",
+    "research_question": "How does increasing the training population from 10 to 50 and 100 clients affect round duration, resource usage and validation quality?"
+  },
+  "execution": {
+    "stop_on": "workload_complete",
+    "seed": 42,
+    "max_duration": "1h"
+  },
+  "testbed": {
+    "defaults": {
+      "runtime": "container",
+      "environment": "nvflare-pytorch:1.0.0",
+      "resources": {
+        "cpu": 2,
+        "memory": "4Gi",
+        "storage": "10Gi"
+      }
+    }
+  },
+  "workload": {
+    "fl": {
+      "job": "artifact://jobs/cifar10-fedavg-v1",
+      "clients": 10,
+      "datasets": {
+        "source": "dataset://cifar-10",
+        "partition": {
+          "strategy": "iid"
+        }
+      },
+      "parameters": {
+        "num_rounds": 50,
+        "local_epochs": 3
+      }
+    }
+  },
+  "outputs": {
+    "metrics": {
+      "interval": "5s",
+      "collect": ["cpu", "memory", "network"]
+    },
+    "fl": {
+      "checkpoints": "none"
+    }
+  },
+  "variants": {
+    "clients_10": {},
+    "clients_50": {
+      "workload": {
+        "fl": {
+          "clients": 50
+        }
+      }
+    },
+    "clients_100": {
+      "workload": {
+        "fl": {
+          "clients": 100
+        }
+      }
+    }
+  }
+}

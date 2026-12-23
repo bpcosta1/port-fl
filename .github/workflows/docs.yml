@@ -9,6 +9,7 @@ on:
       - mkdocs.yml
       - pyproject.toml
       - uv.lock
+      - scripts/check_docs.py
       - .github/workflows/docs.yml
   pull_request:
     paths:
@@ -16,6 +17,7 @@ on:
       - mkdocs.yml
       - pyproject.toml
       - uv.lock
+      - scripts/check_docs.py
       - .github/workflows/docs.yml
   workflow_dispatch:
 
@@ -46,6 +48,8 @@ jobs:
           version: "latest-known"
       - name: Build documentation
         run: uv run --group docs mkdocs build --strict
+      - name: Validate documentation and examples
+        run: python3 scripts/check_docs.py --site-dir site
       - name: Upload Pages artifact
         if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3

@@ -34,9 +34,13 @@ theme:
 
 markdown_extensions:
   - admonition
+  - def_list
   - tables
   - toc:
       permalink: true
+  - pymdownx.snippets:
+      base_path: [docs]
+      check_paths: true
   - pymdownx.details
   - pymdownx.highlight:
       anchor_linenums: true
@@ -49,25 +53,64 @@ exclude_docs: |
 
 nav:
   - Home: index.md
-  - Researcher Guide:
+  - Getting started:
+      - What is PORT-FL?: getting-started/what-is-port-fl.md
+      - Current capabilities: getting-started/current-capabilities.md
+      - Accessing the platform: getting-started/accessing-the-platform.md
+      - Your first experiment: getting-started/first-experiment.md
+  - Researcher guide:
       - Core concepts: guide/concepts.md
-      - Designing an experiment: guide/designing-an-experiment.md
-      - Example research studies: guide/example-studies.md
+      - Designing experiments:
+          - Workloads and participants: guide/designing/workloads.md
+          - Testbeds and network conditions: guide/designing/testbeds-and-networking.md
+          - Datasets and partitioning: guide/designing/datasets.md
+          - Variants and comparisons: guide/designing/variants.md
+          - Measurements and outputs: guide/designing/measurements-and-outputs.md
+      - Reproducibility: guide/reproducibility.md
       - Interpreting results: guide/interpreting-results.md
+      - Example studies:
+          - guide/examples/index.md
+          - Client scaling: guide/examples/client-scaling.md
+          - Hierarchical aggregation: guide/examples/hierarchical-aggregation.md
+          - Network impairments: guide/examples/network-impairments.md
+          - Enterprise network: guide/examples/enterprise-network.md
+          - Capturing benign traffic: guide/examples/capture-traffic.md
+          - Federated intrusion detection: guide/examples/train-nids.md
+  - Reference:
+      - Experiment configuration:
+          - Overview: reference/experiment-configuration/index.md
+          - Metadata and execution: reference/experiment-configuration/metadata-and-execution.md
+          - Testbed: reference/experiment-configuration/testbed.md
+          - Workloads: reference/experiment-configuration/workloads.md
+          - Outputs: reference/experiment-configuration/outputs.md
+          - Variants: reference/experiment-configuration/variants.md
+      - Integrations:
+          - NVFLARE: reference/integrations/nvflare.md
+          - GHOSTS: reference/integrations/ghosts.md
+          - Custom Python scripts: reference/integrations/custom-scripts.md
+          - Hyperparameters: reference/integrations/hyperparameters.md
+      - API reference: reference/api.md
+      - Glossary: reference/glossary.md
+  - Developer guide:
+      - Getting started: development/getting-started.md
+      - Local development: development/local-setup.md
+      - Code organization: architecture/code-organization.md
+      - Backend development: development/backend.md
+      - Frontend development: development/frontend.md
+      - Testing and quality: development/testing.md
+      - Contributing: development/contributing.md
   - Architecture:
-      - Overview: architecture/overview.md
+      - System overview: architecture/overview.md
       - Requirements: architecture/requirements.md
       - Domain model: architecture/domain-model.md
+      - Experiment resolution: architecture/experiment-resolution.md
       - Experimental networking: architecture/experimental-network.md
-      - Provisioning: architecture/provisioning.md
-      - Code organization: architecture/code-organization.md
-      - Decisions:
+      - Provisioning and lifecycle: architecture/provisioning.md
+      - Architecture decisions:
           - architecture/decisions/README.md
           - "001 - Platform technology baseline": architecture/decisions/001-platform-technology-baseline.md
           - "002 - Versioned desired state": architecture/decisions/002-versioned-desired-state.md
-          - "003 - K3s host provisioning": architecture/decisions/003-infrastructure-provider-boundary.md
-          - "004 - Framework-independent FL": architecture/decisions/004-framework-independent-execution.md
+          - "003 - Infrastructure, runtime and network providers": architecture/decisions/003-infrastructure-provider-boundary.md
+          - "004 - Pluggable workload execution": architecture/decisions/004-framework-independent-execution.md
+          - "005 - Researcher interfaces and public API": architecture/decisions/005-researcher-interfaces.md
           - ADR template: architecture/decisions/000-template.md
-  - Development:
-      - Local setup: development/local-setup.md
-      - Testing and quality: development/testing.md

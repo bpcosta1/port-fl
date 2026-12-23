@@ -2,39 +2,51 @@
 !include diagram-style.iuml
 !include <logos/react>
 !include <logos/postgresql>
-!include <logos/kubernetes>
+skinparam shadowing false
+skinparam packageStyle folder
+skinparam backgroundColor #FFFFFF
 
 title PORT-FL system context
 top to bottom direction
 
 actor "Researcher" as Researcher
 
+rectangle "<b>CLI</b>\nExperiment files and Runs" as CLI CONTROL_CARD
+rectangle "<$react{scale=0.35}>  <b>Web client</b>\nTopology, monitoring and results" as UI CONTROL_CARD
+rectangle "<b>Research software</b>\nScripts and notebooks" as SW CONTROL_CARD
+rectangle "<b>Python SDK</b>\nJSON and YAML files, API calls" as SDK CONTROL_CARD
+rectangle "<b>Coding agent</b>\nPORT-FL skill" as Agent CONTROL_CARD
+
 package "PORT-FL management plane" {
-  rectangle "<$react{scale=0.35}>  <b>Web console</b>\nReact Flow topology editor" as UI CONTROL_CARD
-  rectangle "<b>FastAPI application</b>" as API CONTROL_CARD
-  database "<$postgresql{scale=0.28}>  <b>PostgreSQL</b>\nConfiguration, state and results" as DB
-  rectangle "<b>Infrastructure controller</b>\nValidates and reconciles deployments" as IC CONTROL_CARD
-  rectangle "<b>FL execution orchestration</b>\nStarts and monitors runs" as EX CONTROL_CARD
+  rectangle "<b>Public REST API</b>\nPrivate installation" as API CONTROL_CARD
+  database "<$postgresql{scale=0.28}>  <b>PostgreSQL</b>\nSpecs, state, artifacts & results" as DB
+  rectangle "<b>Infrastructure controller</b>\nValidates capabilities & reconciles" as IC CONTROL_CARD
+  rectangle "<b>Workload & run orchestration</b>\nBounded runs, adapters & telemetry" as EX CONTROL_CARD
 }
 
-package "Infrastructure management interfaces" {
-  rectangle "<$kubernetes{scale=0.28}>  <b>Kubernetes API</b>" as KAPI CONTROL_CARD
-  rectangle "<b>Network Agent</b>" as NA CONTROL_CARD
-  rectangle "<b>Infrastructure provider</b>" as PROVIDER EXTERNAL_CARD
-}
+rectangle "<b>Infrastructure provider</b>\nVM lifecycle" as INF CONTROL_CARD
+rectangle "<b>Network provider</b>\nLinks and isolation" as NET CONTROL_CARD
+rectangle "<b>Runtime provider</b>\nNode execution" as RT CONTROL_CARD
 
-rectangle "<b>Distributed FL workloads</b>" as APP EXPERIMENT_CARD
+rectangle "<b>Distributed workloads & observers</b>\nNVFLARE, GHOSTS, custom scripts" as APP EXPERIMENT_CARD
 
+Agent -[CONTROL_LINE]-> CLI
+Researcher -[CONTROL_LINE]-> CLI
 Researcher -[CONTROL_LINE]-> UI
+Researcher -[CONTROL_LINE]-> SW
+SW -[CONTROL_LINE]-> SDK
+CLI -[CONTROL_LINE]-> SDK
+SDK -[CONTROL_LINE]-> API
 UI -[CONTROL_LINE]-> API
 API -right-> DB
 API -[CONTROL_LINE]-> IC
 API -[CONTROL_LINE]-> EX
 IC -[norank]-> DB
-IC -[CONTROL_LINE]-> KAPI
-IC -[CONTROL_LINE]-> NA
-IC -[CONTROL_LINE]-> PROVIDER
-EX -[CONTROL_LINE]left-> IC : Uses deployment readiness\nand node bindings
+IC -[CONTROL_LINE]-> INF
+IC -[CONTROL_LINE]-> NET
+IC -[CONTROL_LINE]-> RT
+EX -[CONTROL_LINE]left-> IC : check readiness
 EX -[norank]-> DB
-EX -[CONTROL_LINE]-> APP : Application integration
+EX -[CONTROL_LINE]-> RT
+RT -[CONTROL_LINE]-> APP
 @enduml

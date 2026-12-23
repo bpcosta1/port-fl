@@ -1,0 +1,181 @@
+{
+  "metadata": {
+    "name": "network-conditions",
+    "title": "Compare FL training under constrained, asymmetric and dynamic links",
+    "research_question": "How do an isolated asymmetric upload cap, a compound degraded uplink and a scheduled congestion-and-outage sequence affect FL round time and convergence?"
+  },
+  "execution": {
+    "stop_on": "workload_complete",
+    "seed": 42,
+    "max_duration": "1h",
+    "cleanup_between_runs": "reset_workloads"
+  },
+  "testbed": {
+    "defaults": {
+      "runtime": "container",
+      "environment": "nvflare-pytorch:1.0.0",
+      "resources": {
+        "cpu": 2,
+        "memory": "4Gi",
+        "storage": "20Gi"
+      }
+    },
+    "subnets": {
+      "campus": {},
+      "hospital": {},
+      "datacenter": {}
+    },
+    "nodes": {
+      "trainer_1": { "subnet": "campus" },
+      "trainer_2": { "subnet": "campus" },
+      "trainer_3": { "subnet": "hospital" },
+      "trainer_4": { "subnet": "hospital" },
+      "fl_server": { "subnet": "datacenter" }
+    },
+    "links": {
+      "campus_uplink": {
+        "from": "campus",
+        "to": "datacenter",
+        "conditions": {
+          "bandwidth": "100Mbps",
+          "latency": "10ms",
+          "loss": 0
+        }
+      },
+      "hospital_uplink": {
+        "from": "hospital",
+        "to": "datacenter",
+        "conditions": {
+          "bandwidth": "50Mbps",
+          "latency": "10ms",
+          "loss": 0
+        }
+      }
+    }
+  },
+  "workload": {
+    "fl": {
+      "job": "artifact://jobs/cifar10-fedavg-v1",
+      "clients": [
+        "trainer_1",
+        "trainer_2",
+        "trainer_3",
+        "trainer_4"
+      ],
+      "communication": {
+        "pattern": "centralized",
+        "server": "fl_server"
+      },
+      "datasets": {
+        "source": "dataset://cifar-10",
+        "partition": {
+          "strategy": "dirichlet",
+          "alpha": 0.5,
+          "seed": 42
+        }
+      },
+      "parameters": {
+        "num_rounds": 30,
+        "local_epochs": 2
+      }
+    }
+  },
+  "outputs": {
+    "metrics": {
+      "interval": "5s",
+      "collect": ["cpu", "memory", "network"]
+    },
+    "links": {
+      "interval": "1s",
+      "names": ["campus_uplink", "hospital_uplink"],
+      "collect": ["throughput", "bytes", "packets", "drops"]
+    },
+    "fl": {
+      "events": true,
+      "metrics": true,
+      "checkpoints": "none"
+    }
+  },
+  "variants": {
+    "baseline": {},
+    "asymmetric_campus_cap": {
+      "testbed": {
+        "links": {
+          "campus_uplink": {
+            "conditions": {
+              "forward": {
+                "bandwidth": "10Mbps"
+              },
+              "reverse": {
+                "bandwidth": "100Mbps"
+              }
+            }
+          }
+        }
+      }
+    },
+    "degraded_asymmetric_campus": {
+      "testbed": {
+        "links": {
+          "campus_uplink": {
+            "conditions": {
+              "latency": "30ms",
+              "jitter": "5ms",
+              "forward": {
+                "bandwidth": "10Mbps",
+                "loss": 0.01
+              },
+              "reverse": {
+                "bandwidth": "100Mbps",
+                "loss": 0.001
+              }
+            }
+          }
+        }
+      }
+    },
+    "campus_congestion_and_outage": {
+      "testbed": {
+        "links": {
+          "campus_uplink": {
+            "conditions": {
+              "bandwidth": "50Mbps",
+              "latency": "10ms",
+              "loss": 0
+            },
+            "schedule": [
+              {
+                "at": "5m",
+                "conditions": {
+                  "bandwidth": "5Mbps",
+                  "latency": "100ms",
+                  "loss": 0.05
+                }
+              },
+              {
+                "at": "10m",
+                "conditions": {
+                  "enabled": false
+                }
+              },
+              {
+                "at": "12m",
+                "conditions": {
+                  "enabled": true
+                }
+              },
+              {
+                "at": "15m",
+                "conditions": {
+                  "bandwidth": "50Mbps",
+                  "latency": "10ms",
+                  "loss": 0
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

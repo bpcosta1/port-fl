@@ -1,0 +1,50 @@
+{
+  "metadata": {
+    "name": "nids-training",
+    "title": "Learn normal workstation traffic across four clients",
+    "research_question": "How does the learning rate affect false alarms on held-out benign flows?"
+  },
+  "execution": {
+    "stop_on": "workload_complete",
+    "seed": 17,
+    "max_duration": "1h",
+    "cleanup_between_runs": "teardown"
+  },
+  "workload": {
+    "fl": {
+      "job": "artifact://jobs/flow-autoencoder-v1",
+      "clients": 4,
+      "datasets": {
+        "source": "dataset://ghosts-traffic/benign-train-v1",
+        "partition": {
+          "strategy": "iid",
+          "seed": 42
+        }
+      },
+      "parameters": {
+        "num_rounds": 20,
+        "learning_rate": 0.001
+      }
+    }
+  },
+  "outputs": {
+    "fl": {
+      "events": true,
+      "metrics": true,
+      "checkpoints": "final",
+      "logs": true
+    }
+  },
+  "variants": {
+    "baseline": {},
+    "lower_rate": {
+      "workload": {
+        "fl": {
+          "parameters": {
+            "learning_rate": 0.0003
+          }
+        }
+      }
+    }
+  }
+}

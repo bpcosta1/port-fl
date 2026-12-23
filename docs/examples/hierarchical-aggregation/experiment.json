@@ -1,0 +1,69 @@
+{
+  "metadata": {
+    "name": "hierarchical-aggregation",
+    "title": "Compare balanced and uneven groups on VMs",
+    "research_question": "Does uneven group membership slow down hierarchical federated aggregation compared with balanced groups?"
+  },
+  "execution": {
+    "stop_on": "workload_complete",
+    "seed": 42,
+    "max_duration": "1h"
+  },
+  "testbed": {
+    "defaults": {
+      "runtime": "vm",
+      "environment": "nvflare-pytorch:1.0.0",
+      "resources": {
+        "cpu": 2,
+        "memory": "4Gi",
+        "storage": "30Gi"
+      }
+    }
+  },
+  "workload": {
+    "fl": {
+      "job": "artifact://jobs/hierarchical-fedavg-v1",
+      "clients": 12,
+      "communication": {
+        "pattern": "hierarchical",
+        "aggregators": 3
+      },
+      "datasets": {
+        "source": "dataset://cifar-10",
+        "partition": {
+          "strategy": "dirichlet",
+          "alpha": 0.5
+        }
+      }
+    }
+  },
+  "outputs": {
+    "metrics": {},
+    "fl": {
+      "events": true,
+      "checkpoints": "none"
+    }
+  },
+  "variants": {
+    "balanced": {},
+    "uneven": {
+      "workload": {
+        "fl": {
+          "communication": {
+            "aggregators": {
+              "campus": {
+                "clients": 6
+              },
+              "hospital": {
+                "clients": 4
+              },
+              "laboratory": {
+                "clients": 2
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

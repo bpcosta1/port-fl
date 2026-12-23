@@ -1,33 +1,24 @@
 @startuml
 !include diagram-style.iuml
-!include <logos/kubernetes>
-
-title Experimental networking
-top to bottom direction
-
-rectangle "<b>Infrastructure controller</b>" as Controller CONTROL_CARD
-rectangle "<$kubernetes{scale=0.28}>  <b>Kubernetes API</b>" as KAPI CONTROL_CARD
-rectangle "<b>Network Agent</b>" as Agent CONTROL_CARD
-
-package "<$kubernetes{scale=0.28}>  Single-node K3s host" {
-  rectangle "<b>Container node A</b>" as NodeA EXPERIMENT_CARD
-  rectangle "<b>Container node B</b>" as NodeB EXPERIMENT_CARD
-  rectangle "<b>Traffic generator</b>" as Traffic EXPERIMENT_CARD
-  rectangle "<b>OVS bridge A</b>" as SwitchA EXPERIMENT_CARD
-  rectangle "<b>OVS bridge B</b>" as SwitchB EXPERIMENT_CARD
+title Experimental path for a campus uplink study
+skinparam shadowing false
+skinparam backgroundColor #FFFFFF
+skinparam packageStyle rectangle
+skinparam defaultTextAlignment center
+skinparam linetype ortho
+package "Campus subnet" {
+ rectangle "<b>Trainer 1</b>" as A EXPERIMENT_CARD
+ rectangle "<b>Trainer 2</b>" as B EXPERIMENT_CARD
+ rectangle "<b>Campus gateway</b>\nMeasure outbound bytes here" as Campus EXTERNAL_CARD
+ A -[EXPERIMENT_LINE]down-> Campus
+ B -[EXPERIMENT_LINE]down-> Campus
 }
-
-Controller -[CONTROL_LINE,dashed]-> KAPI
-Controller -[CONTROL_LINE,dashed]-> Agent
-KAPI -[hidden]right- Agent
-KAPI -[CONTROL_LINE,dashed]-> NodeA
-KAPI -[CONTROL_LINE,dashed]-> NodeB
-KAPI -[CONTROL_LINE,dashed]-> Traffic
-Agent -[CONTROL_LINE,dashed,norank]-> SwitchA
-Agent -[CONTROL_LINE,dashed,norank]-> SwitchB
-
-NodeA -[EXPERIMENT_LINE]down- SwitchA : Multus / OVS CNI\nsecondary interface
-NodeB -[EXPERIMENT_LINE]down- SwitchB : Multus / OVS CNI\nsecondary interface
-Traffic -[EXPERIMENT_LINE]down- SwitchA : Secondary interface
-SwitchA -[EXPERIMENT_LINE]right- SwitchB : <back:#F8FAFC> veth with tc / NetEm </back>
+rectangle "<b>Shared uplink</b>\n10 Mbps total" as Link CONTROL_CARD
+package "Central subnet" {
+ rectangle "<b>Central gateway</b>" as Core EXTERNAL_CARD
+ rectangle "<b>FL server</b>" as Server EXPERIMENT_CARD
+ Core -[EXPERIMENT_LINE]up-> Server
+}
+Campus -[EXPERIMENT_LINE]right-> Link
+Link -[EXPERIMENT_LINE]right-> Core
 @enduml
